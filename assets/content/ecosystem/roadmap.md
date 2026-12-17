@@ -204,6 +204,20 @@ Phase 13 asked *"can the system find its own defects?"*. Phase 14 asks *"does it
 | 14.4 | **The first hour, followed literally** — clean setup and tutorial validation from scratch | ⬜ planned |
 | 14.5 | **A second opinion on the numbers** — cross-platform VM and compiler benchmarks | ⬜ planned |
 
+## Phase 16 — Burnout Compiler Ergonomics, New Targets & ERP Runtime Gaps — ✅ done
+
+| Item | Description |
+|---|---|
+| 16.1 (A1) | ✅ **Honest Python `>=3.10` compatibility** — fixed Python 3.12-only f-string in `codegen_csharp.py`, Python 3.10 TOML fallback in `packages.py`, `min-python` (`3.10`) CI job |
+| 16.2 (A2) | ✅ **Structured diagnostics** — stable `CRY-E####` codes, `cryoc explain <CODE>`, `--diagnostics=json` (unchanged default text), JSON-based `lsp.py` and `burnout-vscode` |
+| 16.3 (A3) | ✅ **`cryoc new` templates** — `lib`, `cli`, `web` (`http_serve` + WASM), and `plugin-emp`, each with `cryo.toml`, `test fn`, and `README.md` |
+| 16.4 (A4) | ✅ **Optimizer `--opt-report` & new passes** — parameter copy propagation, local CSE, guarded-preheader LICM verified with A/A-controlled benchmarks |
+| 16.5 (A5) | ✅ **`cryoc doc`** — Markdown and HTML documentation generator strictly for `pub` items (generics, traits, doc comments) |
+| 16.6 (A6) | ✅ **Python 3 backend (`codegen_python.py`)** — standalone Python target with Pyro parity, `--sandbox`, `--backend auto` (`>Python<`), and class-level refusals |
+| 16.7 (A7) | ✅ **IEC 61131-3 ST & TIA Portal SCL PLC backend (`codegen_st.py`)** — deterministic PLC subset, class-level refusals, 3 examples (`conveyor`, `part_counter`, `state_machine`), import guide |
+| 16.8 (Part C) | ✅ **ISSUES/13 & ISSUES/36 closed on Go** — typed array literals in fn-vars/enum-ctors/fields (#13) and `*[]T` mutated slice promotion for `.push()` through calls (#36) |
+| 16.9–16.14 (B1–B6) | ✅ **ERP runtime & grammar** — calendar datetime (L-12), SHA-256/HMAC-SHA256/CSPRNG `random_token`/`constant_time_eq` (L-04), `append_file` (L-03), fixed-scale `decimal` (L-11), validated `json_decode ... as T` + `typeof` (L-05), and EBNF grammar (`reference/grammar.md`) tested against the parser |
+
 ## Principles
 
 1. **Modules first** — no large project fits in one file.

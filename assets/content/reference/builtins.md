@@ -153,3 +153,43 @@ Escapes in a string literal are `\n`, `\t`, `\r`, `\\`, `\"`, `\'` and `\$`
 | `pyro_write_file(path, s)` | writes a file (`bool`) |
 | `pyro_open(path)` | opens in the OS default app (`bool`) |
 | `pyro_exit(code)` | ends the process |
+
+
+## Calendar Date & Time (Phase 16 / B1 — L-12)
+
+Pure front-end desugarings (0 native IDs), explicit timezone offset in minutes (`tz_min`, e.g., `0` for UTC, `-180` for UTC-3):
+
+| Builtin | Description |
+|---|---|
+| `date_from_ms(ms, tz_min)` | returns `[year, month, day, hour, minute, second, ms]` |
+| `ms_from_date(y, m, d, H, M, S, tz_min)` | civil date/time + offset → Unix milliseconds |
+| `format_datetime(ms, tz_min, fmt)` | formats `%Y`, `%m`, `%d`, `%H`, `%M`, `%S`, `%z` |
+| `parse_datetime(iso)` | parses ISO-8601 (`YYYY-MM-DD[T HH:MM:SS[Z\|±HH:MM]]`) → `int?` |
+| `day_of_week(ms, tz_min)` | `0`=Sunday .. `6`=Saturday |
+| `days_between(ms1, ms2, tz_min)` | signed calendar-day difference |
+
+## Cryptography & File Append (Phase 16 / B2–B3 — L-04, L-03)
+
+| Builtin | Description |
+|---|---|
+| `sha256(s)` | SHA-256 hex digest (native 69; NIST FIPS 180-4) |
+| `hmac_sha256(key, msg)` | HMAC-SHA256 hex digest (native 70; RFC 4231) |
+| `random_token(n)` | `2*n` lowercase hex chars from OS CSPRNG (native 71) |
+| `constant_time_eq(a, b)` | constant-time string equality (desugared, no early return) |
+| `append_file(path, text)` | appends UTF-8 text to `path` (native 72; sandbox-gated, UTF-8 path on Windows) |
+
+## Fixed-Scale `decimal` & Runtime Type Inspection (Phase 16 / B4–B5 — L-11, L-05)
+
+`decimal` is a fixed-scale (`10^4`, 4 decimal places) integer representation over `int64` with fail-fast overflow.
+
+| Builtin | Description |
+|---|---|
+| `dec(s)` / `dec_parse(s)` | parse decimal string (`dec` throws on invalid; `dec_parse` returns `decimal?`) |
+| `dec_from_int(n)` | integer → `decimal` (`n * 10000`) |
+| `dec_add(a, b)` / `dec_sub(a, b)` | exact addition / subtraction (fail-fast `int64` overflow) |
+| `dec_mul(a, b)` / `dec_div(a, b)` | scaled multiply / divide (half-away-from-zero, identical for negatives) |
+| `dec_round(d, places)` | round half-away-from-zero to `0..4` places |
+| `dec_round_even(d, places)` | round half-to-even (banker's rounding) to `0..4` places |
+| `dec_to_string(d, places)` | format with exact decimal places (`-0.05`, `0.30`, etc.) |
+| `typeof(v)` | runtime type tag (`"null"`, `"bool"`, `"int"`, `"number"`, `"string"`, `"array"`, `"map"`, `"fn"`, native 73) |
+| `json_decode(s) as T` | validates JSON against struct/array/map/scalar schema `T`, throwing catchable `[Cryo JSON] ...` on missing/wrong-type fields |
