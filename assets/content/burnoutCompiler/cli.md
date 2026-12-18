@@ -71,6 +71,33 @@ python burnout/pyro.py build app.cryo -o app.exe
 | `pyro vm <in>` | runs on the Pyro bytecode VM |
 | `pyro c <in>` | emits the AOT C source |
 
+## Inspection & multi-backend compilation
+
+Burnout provides dedicated inspection and multi-target commands for humans, IDEs, and AI agents:
+
+```bash
+# Inspect tokens, AST, Pyro bytecode IR, or generated code for any backend
+python burnout/cryoc.py inspect app.cryo --tokens [--json]
+python burnout/cryoc.py inspect app.cryo --ast [--no-opt] [--json]
+python burnout/cryoc.py inspect app.cryo --ir [--json]
+python burnout/cryoc.py inspect build/app.pyro --json
+python burnout/cryoc.py inspect app.cryo --code node [--no-lines] [--json]
+python burnout/cryoc.py inspect app.cryo --compare pyro,go,node,python,st [--full] [--json]
+
+# Print generated target code (or Pyro IR) directly during normal compilation
+python burnout/cryoc.py app.cryo --backend node --emit-only --show-code
+
+# Compile the same source to multiple backends in one invocation
+python burnout/cryoc.py app.cryo --backends pyro,go,node,python,c -o build/multi
+
+# Diagnostics, scaffolding, docs, and code explanations
+python burnout/cryoc.py app.cryo --diagnostics=json
+python burnout/cryoc.py explain CRY-E0202
+python burnout/cryoc.py new myapp --template cli|lib|web|plugin-emp
+python burnout/cryoc.py doc src/ -o docs/ --format both
+python burnout/cryoc.py app.cryo --opt-report
+```
+
 ## Where the artifacts go
 
 Without `-o`, output goes to `build/` with the same base name as the source and the backend extension (`.go`, `.pyro`, `.c`, `.s`). The `.cryo` sources stay separate from generated artifacts.

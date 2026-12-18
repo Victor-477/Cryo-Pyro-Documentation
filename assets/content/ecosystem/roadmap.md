@@ -217,6 +217,10 @@ Phase 13 asked *"can the system find its own defects?"*. Phase 14 asks *"does it
 | 16.7 (A7) | ✅ **IEC 61131-3 ST & TIA Portal SCL PLC backend (`codegen_st.py`)** — deterministic PLC subset, class-level refusals, 3 examples (`conveyor`, `part_counter`, `state_machine`), import guide |
 | 16.8 (Part C) | ✅ **ISSUES/13 & ISSUES/36 closed on Go** — typed array literals in fn-vars/enum-ctors/fields (#13) and `*[]T` mutated slice promotion for `.push()` through calls (#36) |
 | 16.9–16.14 (B1–B6) | ✅ **ERP runtime & grammar** — calendar datetime (L-12), SHA-256/HMAC-SHA256/CSPRNG `random_token`/`constant_time_eq` (L-04), `append_file` (L-03), fixed-scale `decimal` (L-11), validated `json_decode ... as T` + `typeof` (L-05), and EBNF grammar (`reference/grammar.md`) tested against the parser |
+| 16.15 (#30) | ✅ **Unicode code-point strings & `byte_len` (native 74) + engine optimizations** — `len`, `substr`, `slice`, `pad_start`, `pad_end`, `find`, `s[i]` count Unicode code points everywhere (incl. astral emoji) with zero-allocation ASCII/BMP fast paths, literal `len`/`byte_len` constant folding, and Pyro bytecode peepholes (−36.6% vs A/A +5.3%) |
+| 16.16 (#37) | ✅ **Unified catchable runtime faults** — all 7 faults (`DivByZero`, `IndexError`, `Overflow`, `unwrap of null value`, `assert`, `throw`) catchable with identical canonical string messages across Pyro VMs, AOT, go, node, python, c, cpp, csharp (fixing node's `{}` object bug); `--sandbox` stays unconditionally fatal |
+| 16.17 (#28/#35) | ✅ **Node `BigInt` 64-bit `int` & multi-build/inspection CLI** — `int` on `node` migrated to exact 64-bit `BigInt` with fail-fast overflow checks, lossless 64-bit JSON (plus Go VM `dec.UseNumber()`), `checked_*` and `>2^53` re-enabled; added `cryoc inspect` (`--tokens`, `--ast`, `--ir`, `--code`, `--compare`, `--json`), `--show-code`, and `--backends` |
+| A2 / A5 | ✅ **Architecture decisions recorded** — Burnout + Pyro internal stack is the official production engine (A2); merges `dev → main` happen in waves after substantial update batches (A5) |
 
 ## Principles
 

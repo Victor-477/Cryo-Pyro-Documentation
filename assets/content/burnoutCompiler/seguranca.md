@@ -15,9 +15,7 @@ On by default; turn off with `--unsafe`. It applies, where relevant, to the thre
   [Cryo Security] Overflow: integer multiplication
   ```
 
-  An overflow is fail-fast: it cannot be caught with `try`/`catch`. When a
-  program needs to recover from one, use `checked_add` / `checked_sub` /
-  `checked_mul` (see [Builtins](#/builtins)), which return instead of aborting.
+  All 7 language/runtime faults (`DivByZero` div/mod, `IndexError` array/string, `Overflow` int64 `+ - * / neg`, `unwrap of null value`, `assert`, and `throw`) route through **one unified catchable unwind mechanism** across every engine (Pyro VMs, AOT, go, node BigInt, python, c, cpp, csharp) with identical canonical string messages (ISSUES/37 resolved). Uncaught faults abort with exit code 1 and stack trace. **Security boundary:** `--sandbox` and `permissions` policy violations remain **unconditionally fatal** and can never be caught by `try`/`catch`. For expected overflow checks without exceptions, use `checked_add` / `checked_sub` / `checked_mul` (see [Builtins](#/builtins)).
 - **Division/modulo by zero** — `/` and `%` are always protected (`cryoIDivChk`/`cryoIModChk` on Go, runtime on C, and on the Pyro VM). **Division** `INT64_MIN / -1` aborts on all these backends (non-representable result); **modulo** `INT64_MIN % -1` returns `0` (well-defined).
 - **`assert(cond)` / `assert(cond, "msg")`** — aborts if the condition fails. The message is an expression, evaluated **only when the assertion fails**, so it can be as expensive as it needs to be.
 - **Array and string bounds-checking** — on every executable backend, with the same message:
