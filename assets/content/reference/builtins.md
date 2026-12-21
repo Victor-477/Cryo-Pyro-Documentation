@@ -227,3 +227,15 @@ Import via `import "lib/pyro_ai.cryo"` to let AI agents inspect, audit, expose a
 | `in_range(x, lo, hi)` | inclusive range check `x >= lo && x <= hi` |
 | `lerp(a, b, t)` | linear interpolation `a + (b - a) * t` |
 | `implies(a, b)` / `xor_bool(a, b)` | logical implication (`!a || b`) and boolean XOR (`a != b`) |
+
+## Multi-Threading, Channels, Mutexes & Atomics (Phase 19 — Natives 81–96)
+
+| Builtin | Description |
+|---|---|
+| `cpu_count()` | number of logical CPU cores (native 81; works on `pyro`, `go`, `node`, `python`, C VM) |
+| `thread_spawn(fn)` / `thread_join(h)` | spawns a real OS-scheduled thread/goroutine and joins its result (natives 82–83; `pyro` Go/C# VM and `go`) |
+| `thread_join_all(handles)` | joins an `int[]` of thread handles in order (desugared, 0 natives) |
+| `chan_new(cap)` / `chan_send(ch, v)` / `chan_recv(ch)` / `chan_try_recv(ch)` / `chan_close(ch)` | thread-safe CSP channels (natives 84–88) |
+| `mutex_new()` / `mutex_lock(m)` / `mutex_unlock(m)` / `with_lock(m, fn)` | mutual exclusion locks (natives 89–91; `with_lock` desugared) |
+| `atomic_new(v)` / `atomic_load(a)` / `atomic_store(a, v)` / `atomic_add(a, d)` / `atomic_cas(a, o, n)` | lock-free 64-bit atomics (natives 92–96) |
+| `Cryo/lib/threads.cryo` | `parallel_map`, `parallel_for`, `atomic_max`, `atomic_min` |

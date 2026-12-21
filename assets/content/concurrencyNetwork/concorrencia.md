@@ -118,3 +118,67 @@ blocked forever while pyro returned the value — fixed in roadmap 12.11.)
 go. A program whose output depends on that ordering has no stable meaning on the
 go backend, so do not rely on it — collect results through `await` instead of
 through the order things happen to print.
+
+---
+
+## Real OS Multi-Threading, Channels, Mutexes & Atomics (Phase 19)
+
+Beyond cooperative `spawn`/`await`, Cryo provides **true OS-scheduled multi-core parallelism** on `--backend pyro` (Go VM and C# VM) and `--backend go` (single-threaded `node`/`python` refuse multi-threading with `use --backend pyro or go`, while supporting `cpu_count()`).
+
+### OS Threads (`thread_spawn`, `thread_join`, `thread_join_all`)
+
+Each `thread_spawn(() => ...)` runs on a dedicated OS-scheduled worker thread/goroutine with deep-cloned captured values (data-race-free by construction) and propagates worker exceptions cleanly to `thread_join`:
+
+```cryo
+int cores = cpu_count();
+int h1 = thread_spawn(() => { return fib(26); });
+int h2 = thread_spawn(() => { return fib(26); });
+any[] results = thread_join_all([h1, h2]);
+```
+
+### Thread-Safe Channels (CSP)
+
+Pass messages safely across OS threads with bounded or unbuffered channels:
+
+```cryo
+int ch = chan_new(16);
+int producer = thread_spawn(() => {
+    chan_send(ch, 42);
+    chan_close(ch);
+    return 0;
+});
+any val = chan_recv(ch);           // 42 (returns null when closed & drained)
+map<string, any> poll = chan_try_recv(ch);  // non-blocking {ok, value, closed}
+thread_join(producer);
+```
+
+### Mutexes & `with_lock`
+
+Combine `mutex_lock`/`mutex_unlock` with `defer` or `with_lock` for safe critical sections:
+
+```cryo
+int lk = mutex_new();
+int tid = thread_spawn(() => {
+    mutex_lock(lk);
+    defer mutex_unlock(lk);
+    return 1;
+});
+any r = with_lock(lk, () => { return 42; });
+```
+
+### Lock-Free 64-bit Atomics
+
+```cryo
+int c = atomic_new(0);
+atomic_add(c, 1);                  // returns new value
+atomic_cas(c, 1, 10);              // true if old == 1
+atomic_store(c, 99);
+int v = atomic_load(c);            // 99
+```
+
+### Structured Parallel Library (`Cryo/lib/threads.cryo`)
+
+Import `Cryo/lib/threads.cryo` for bounded worker-pool patterns:
+- `parallel_map(items, workers, fn)` — executes `fn(item)` across `workers` OS threads preserving input order.
+- `parallel_for(n, workers, fn)` — distributes indices `0..n` across `workers` OS threads.
+- `atomic_max(a, candidate)` / `atomic_min(a, candidate)` — lock-free CAS updates.
