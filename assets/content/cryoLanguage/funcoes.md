@@ -21,9 +21,9 @@ fn isEven(int n) -> bool ={
 - The return type comes after `->`.
 - The body opens with **`={`** (see [Basic syntax](#/sintaxe)).
 
-## Recursion
+## Recursion & Automatic Tail-Call Optimization (TCO)
 
-Functions can call themselves:
+Functions can call themselves, including over recursive structs and recursive tagged enums (ADTs):
 
 ```cryo
 fn factorial(int n) -> int ={
@@ -31,9 +31,55 @@ fn factorial(int n) -> int ={
     return n * factorial(n - 1);
 }
 
-fn fib(int n) -> int ={
-    if (n < 2) { return n; }
-    return fib(n - 1) + fib(n - 2);
+// Tail-recursive: Cryo's AST optimizer automatically eliminates
+// direct self-tail calls into an O(1)-stack loop across all backends!
+fn sum_tail(int n, int acc) -> int ={
+    if (n <= 0) { return acc; }
+    return sum_tail(n - 1, acc + n);
+}
+
+fn gcd_tail(int a, int b) -> int ={
+    return b == 0 ? a : gcd_tail(b, a % b);
+}
+```
+
+Tail-call elimination runs in `Cryo/optimize.py` (`--opt-report` reports `[tail-call]`), allowing 200,000+ tail-recursive iterations without hitting the call-frame limit on Pyro VM, Go, Node, Python, C, C++, or C#.
+
+## Default parameter values
+
+Trailing parameters may declare default expressions, expanded at call sites across all backends:
+
+```cryo
+fn greet(string name, string prefix = "Olá", string sep = ", ") -> string ={
+    return prefix + sep + name + "!";
+}
+
+print(greet("Cryo"));             // Olá, Cryo!
+print(greet("Cryo", "Oi"));       // Oi, Cryo!
+```
+
+## Pipe operator (`|>`)
+
+Chain transformations left-to-right; `x |> f` lowers to `f(x)` and `x |> f(a, b)` lowers to `f(x, a, b)`:
+
+```cryo
+int r = 10 |> add(5) |> dbl |> (int x) => x + 1;
+string clean = "  cryo  " |> trim |> upper;
+```
+
+## `match` as expression
+
+`match` can be used directly in `return match ...`, variable declarations (`T x = match ...`), and assignments (`x = match ...`), including with guards and recursive ADTs:
+
+```cryo
+enum Expr { Lit(int), Add(Expr, Expr), Mul(Expr, Expr) }
+
+fn eval(Expr e) -> int ={
+    return match e {
+        Lit(n) => n,
+        Add(l, r) => eval(l) + eval(r),
+        Mul(l, r) => eval(l) * eval(r)
+    };
 }
 ```
 

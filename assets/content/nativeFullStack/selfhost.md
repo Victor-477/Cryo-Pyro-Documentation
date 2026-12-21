@@ -10,27 +10,35 @@ A language is self-hosting when its compiler is written in itself. Cryo's lives 
 | `lexer.cryo` | tokenizer — produces a token stream byte-identical to `cryo/lexer.py` |
 | `parser.cryo` | recursive-descent parser — its AST is checked against the reference parser's, statement by statement |
 | `semantic.cryo` | the analyser: undeclared names, unknown functions, argument counts, `break` outside a loop |
-| `codegen.cryo` | single-pass generator emitting a valid PYRO v2 binary |
-| `pyroc.cryo` | the CLI entry point: `read_file` + `args` + `write_bytes` |
+| `codegen.cryo` | single-pass generator emitting a valid PYRO v3 binary |
+| `pyroc.cryo` | full standalone native CLI (`run`, `build`, `bundle`, `check`, `dis`, `tokens`, `test`) |
 
-## Compiling without Python
+## Standalone native toolchain — zero Python, Go, Node or C required
 
-Bootstrap once with the reference front-end, then never again:
+Bootstrap once into a single self-contained native executable (`build/cryoc_native.exe`):
 
 ```bash
-python burnout/compiler.py cryo/selfhost/pyroc.cryo --backend pyro -o build/pyroc.pyro
+python Burnout/cryoc.py build-self --verify
 ```
 
-From then on the compiler compiles Cryo by itself, running on the VM:
+From then on, **`cryoc_native.exe`** runs on any machine with **no Python, Go, Node.js, or C compiler installed**:
+
+```bash
+build/cryoc_native.exe run app.cryo arg1 arg2     # resolve imports, compile & execute in-process
+build/cryoc_native.exe build app.cryo -o app.pyro # compile to .pyro bytecode
+build/cryoc_native.exe bundle app.cryo -o app.exe # emit standalone native executable (PYROBND1)
+build/cryoc_native.exe check app.cryo             # lexer + semantic analysis
+build/cryoc_native.exe dis app.pyro               # disassemble .pyro bytecode
+build/cryoc_native.exe tokens app.cryo            # dump lexer tokens
+build/cryoc_native.exe test suite.cryo            # discover & run `test fn` declarations
+```
+
+`cryoc_native.exe` resolves recursive `import "file.cryo"` directives in pure Cryo, executes compiled `.pyro` programs in-process via `run_pyro()` (native 77), and bundles standalone executables natively by reading its own VM image via `self_exe()` + `read_bytes()` (natives 75–76), stripping its `PYROBND1` trailer, and appending the new program's bytecode. It can even re-compile and re-bundle its own source (`cryoc_native.exe bundle Cryo/selfhost/pyroc.cryo -o cryoc_stage2.exe`) with `PATH=""`.
+
+Legacy 2-arg invocation on a plain VM binary is still supported:
 
 ```bash
 build/pyrovm build/pyroc.pyro app.cryo app.pyro
-```
-
-It can also be compiled [ahead of time](#/nativo) into `pyroc` — a native Cryo compiler with no VM and no Python:
-
-```bash
-python burnout/pyro.py build build/pyroc.pyro -o build/pyroc
 ```
 
 ## The fixed point

@@ -194,3 +194,11 @@ Pure front-end desugarings (0 native IDs), explicit timezone offset in minutes (
 | `dec_to_string(d, places)` | format with exact decimal places (`-0.05`, `0.30`, etc.) |
 | `typeof(v)` | runtime type tag (`"null"`, `"bool"`, `"int"`, `"number"`, `"string"`, `"array"`, `"map"`, `"fn"`, native 73) |
 | `json_decode(s) as T` | validates JSON against struct/array/map/scalar schema `T`, throwing catchable `[Cryo JSON] ...` on missing/wrong-type fields |
+
+## Native Toolchain & Binary Introspection (Phase 17)
+
+| Builtin | Description |
+|---|---|
+| `read_bytes(path)` | reads raw bytes from `path` as `int[]` (`0..255`; empty on error; sandbox-gated `fs.read`, native 75) |
+| `self_exe()` | absolute path to the currently running executable (native 76) |
+| `run_pyro(path, args)` | executes a `.pyro` bytecode file in-process inside the Pyro VM, passing `args` to `args()`; returns `0` on success or `1` on error (Pyro VM only, native 77; explicitly refused on compiled backends with `use --backend pyro`) |
