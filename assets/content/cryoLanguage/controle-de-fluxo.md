@@ -150,3 +150,49 @@ for (int i = 2; i < n; i++) {
 ```cryo
 bool large = sum > 100 ? true : false;
 ```
+
+## `defer` (LIFO scope cleanup)
+
+`defer` registers cleanup statements that run in **reverse (LIFO)** order whenever the enclosing block or function exits — including on early `return` and loop `break`/`continue`:
+
+```cryo
+fn process(int x) -> int ={
+    defer print("cleanup-1");
+    defer { print("cleanup-2"); }
+    if (x < 0) { return -1; }   // prints cleanup-2, then cleanup-1, then returns -1
+    return x * 2;
+}
+```
+
+## Optional chaining (`?.`)
+
+Safely traverse nullable structs, maps, and arrays without crashing on `null`; composes naturally with `??`:
+
+```cryo
+string city = user?.addr?.city ?? "N/A";
+int first = xs?.[0] ?? -1;
+```
+
+## Value, OR, and Range `match`
+
+In addition to tagged enums, `match` supports scalar literals, OR-patterns (`|`), exclusive/inclusive ranges (`..`/`..=`), and guarded bindings — in both statement and expression forms:
+
+```cryo
+string tier = match score {
+    -1 => "sentinel",
+    n if n < 0 => "neg:" + to_string(n),
+    0 => "zero",
+    1 | 2 | 3 => "tiny",
+    4..10 => "mid",
+    10..=20 => "high",
+    _ => "huge"
+};
+```
+
+## Array destructuring
+
+Unpack elements with optional `_` skips and trailing `...T[] rest` slices:
+
+```cryo
+[int first, _, int third, ...int[] rest] = [10, 20, 30, 40, 50];
+```

@@ -194,6 +194,36 @@ except burnout.ForeignError as e:
 burnout.collect_imports(burnout.parse_ast('import >go<'))  # {'go'}
 ```
 
+## Polyglot bridge on `--backend pyro` & host bindings (`cryoc bindgen`)
+
+You are not restricted to compiling everything to a single target backend:
+
+### 1. Calling Python, Node.js, Go, or Shell from Pyro VM (and Go/Node/Python)
+
+- **`polyglot_exec(lang, code, input_json)`** (native 80, sandbox-gated `exec`): executes code in `"python"`, `"node"`, `"go"`, or `"shell"` passing `input_json` via `CRYO_INPUT` and stdin, returning `{ok, exit_code, stdout, stderr, duration_ms}`.
+- **Bridged foreign blocks on `--backend pyro`:** `>Python(...)`, `>Node(...)`, and `>Shell(...)` compile directly on `--backend pyro` via `polyglot_exec`, automatically marshaling `<k = v>` structure parameters as JSON in `CRYO_INPUT`:
+
+```cryo
+import >Python<
+int base = 15;
+>Python(
+import json, os
+d = json.loads(os.environ["CRYO_INPUT"])
+print(d["b"] + 5)
+)<b = base>
+```
+
+### 2. Calling compiled `.pyro` modules FROM Python, Node.js, Go, or C (`cryoc bindgen`)
+
+Generate typed host wrappers that invoke exported `pub fn` functions inside a `.pyro` binary via `cryoc_native call`:
+
+```bash
+python Burnout/cryoc.py bindgen lib.cryo --lang python -o lib_cryo.py
+python Burnout/cryoc.py bindgen lib.cryo --lang node   -o lib_cryo.js
+python Burnout/cryoc.py bindgen lib.cryo --lang go     -o lib_cryo.go
+python Burnout/cryoc.py bindgen lib.cryo --lang c      -o lib_cryo.h
+```
+
 ## Security
 
 > The check guarantees the **language was declared** — not that the embedded code is safe. Foreign blocks remain code not verified by the compiler; the [audit](#/seguranca) (`--audit`) classifies them as **HIGH**. Treat foreign code (and libraries) as trusted dependencies and review them.

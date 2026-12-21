@@ -202,3 +202,28 @@ Pure front-end desugarings (0 native IDs), explicit timezone offset in minutes (
 | `read_bytes(path)` | reads raw bytes from `path` as `int[]` (`0..255`; empty on error; sandbox-gated `fs.read`, native 75) |
 | `self_exe()` | absolute path to the currently running executable (native 76) |
 | `run_pyro(path, args)` | executes a `.pyro` bytecode file in-process inside the Pyro VM, passing `args` to `args()`; returns `0` on success or `1` on error (Pyro VM only, native 77; explicitly refused on compiled backends with `use --backend pyro`) |
+| `pyro_run_capture(path, args, force_sandbox)` | runs a `.pyro` file in-process capturing `{ok, exit_code, stdout, error, duration_ms}`, optionally forcing sandbox mode (Pyro VM only, native 78) |
+| `pyro_call(path, fn_name, fn_args, force_sandbox)` | directly invokes an exported function inside a `.pyro` binary and returns `{ok, exit_code, result, stdout, error, duration_ms}` (Pyro VM only, native 79) |
+| `polyglot_exec(lang, code, input_json)` | sandbox-gated (`exec`) polyglot bridge for `"python"`, `"node"`, `"go"`, `"shell"`, returning `{ok, exit_code, stdout, stderr, duration_ms}` (native 80; supported on `pyro`, `go`, `node`, `python`) |
+
+## AI `.pyro` Introspection & Security Library (`Cryo/lib/pyro_ai.cryo`)
+
+Import via `import "lib/pyro_ai.cryo"` to let AI agents inspect, audit, expose as tools, and safely run `.pyro` binaries inside Cryo:
+
+| Function | Description |
+|---|---|
+| `pyro_inspect(path)` | parses `.pyro` headers, flags, constants, functions, assets, permissions, natives used, capabilities, and disassembly |
+| `pyro_audit(path)` | static bytecode security audit returning `{risk_level, safe_unsandboxed, sandboxed, signed, capabilities, natives_used, findings}` |
+| `pyro_ai_manifest(path)` | compact JSON summary optimized for LLM prompts |
+| `pyro_to_tools_json(path)` | OpenAI/Anthropic-compatible JSON tool definitions for all exported functions in `path` |
+| `pyro_ai_safe_call(path, fn_name, args)` | audits and invokes `fn_name` under forced sandbox via `pyro_call` |
+
+## Bit-Level & Logic Helpers (Phase 18 — 0 natives)
+
+| Builtin | Description |
+|---|---|
+| `popcount(x)` | 64-bit Hamming weight (number of set bits) |
+| `rotl32(x, n)` / `rotr32(x, n)` | 32-bit unsigned left / right bit rotation |
+| `in_range(x, lo, hi)` | inclusive range check `x >= lo && x <= hi` |
+| `lerp(a, b, t)` | linear interpolation `a + (b - a) * t` |
+| `implies(a, b)` / `xor_bool(a, b)` | logical implication (`!a || b`) and boolean XOR (`a != b`) |

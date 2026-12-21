@@ -29,6 +29,9 @@ build/cryoc_native.exe build app.cryo -o app.pyro # compile to .pyro bytecode
 build/cryoc_native.exe bundle app.cryo -o app.exe # emit standalone native executable (PYROBND1)
 build/cryoc_native.exe check app.cryo             # lexer + semantic analysis
 build/cryoc_native.exe dis app.pyro               # disassemble .pyro bytecode
+build/cryoc_native.exe inspect app.pyro --json    # AI-ready structured .pyro inspection
+build/cryoc_native.exe audit app.pyro             # static bytecode security capability audit
+build/cryoc_native.exe call app.pyro add 19 23    # directly call an exported function in .pyro
 build/cryoc_native.exe tokens app.cryo            # dump lexer tokens
 build/cryoc_native.exe test suite.cryo            # discover & run `test fn` declarations
 ```
