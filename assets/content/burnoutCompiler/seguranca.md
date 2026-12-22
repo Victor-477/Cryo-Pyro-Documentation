@@ -192,3 +192,18 @@ $ python burnout/cryoc.py app.cryo --backend c --audit
 ```
 
 Available on the API as `burnout.missing_capabilities(ast, backend)`.
+
+## Anti-Exploit Hardening & Resource Locks (Phase 23)
+
+To protect developer and designer machines when executing generated code, plugins, game mods, or third-party `.pyro` artifacts, the Pyro VM, compiled backends, and standalone `burnout` CLI enforce non-bypassable runtime & static defenses:
+
+| Attack Vector | Protection Enforced |
+|---|---|
+| **OOM / Integer-Overflow Surface & Buffer Bombs** | Hard ceilings across `pyro` (Go/C#/C VMs), `go`, `node`, `python`: `surf_new` ≤ `8192×8192` (`16 MP`, max 128 handles), `fbuf_new` ≤ `16M` floats (max 256 handles), `chan_new` ≤ `65,536` (max 1024 handles), `repeat()` ≤ `32 MB` |
+| **OS Thread Fork-Bombs** | Hard cap of `128` concurrent active OS threads in `pyro` and `go` (`[Cryo Security] ResourceLimit`) |
+| **Infinite Loops / CPU Freeze** | VM execution watchdog via `pyrovm --max-steps=N --timeout-ms=MS` (or `PYRO_MAX_STEPS` / `PYRO_TIMEOUT_MS`) |
+| **Nested `.pyro` Recursion Bombs** | Hard recursion depth cap (`maxChildDepth = 8`) on `run_pyro` / `pyro_run_capture` / `pyro_call` |
+| **Symlink Escape, NUL Bytes & Case Bypass** | `capFS` rejects embedded `\0` bytes unconditionally, resolves symlinks via `EvalSymlinks`, and compares roots case-insensitively on Windows; `capNet` always enforces `permissions { net = ... }` on `http_get`/`http_post` (32 MB response cap) |
+| **Runaway Polyglot Subprocesses** | `polyglot_exec` enforces a 30 s execution timeout and 16 MB stdout/stderr cap |
+| **CLI Command Injection & MITM Updates** | Universal driver rejects shell metacharacters (`; | & ` $ ( ) < > \n \r " '`); `burnout update` enforces **HTTPS-only** for all remote URLs + SHA-256 verification |
+| **Zero-Trust Execution & Static Gate** | `burnout run <file> --sandbox` runs untrusted Cryo/`.pyro` code inside a forced sandbox (and refuses unsandboxed external languages); `burnout security <file.cryo|.pyro> --strict` blocks `SEC-001..SEC-007` findings in CI |
