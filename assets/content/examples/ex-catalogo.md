@@ -114,6 +114,7 @@ Whole terminal applications, not snippets — the closest thing to "what does wr
 | `advanced/parallel_mapreduce.cryo` | real OS multi-threading (`parallel_map`, `parallel_for`, CSP channels, `atomic_max`, mutex + `defer`) | pyro/go |
 | `advanced/polyglot_analytics.cryo` | inline `>Python(...)` & `>Node(...)` blocks + `polyglot_exec` running directly on the Pyro VM | pyro |
 | `advanced/resilient_workflow.cryo` | struct/array destructuring, array/map spread, `?.`, `??=`, `decimal`, `hmac_sha256`, `retry`, `unique`, `chunk` & `defer` | pyro/node/python |
+| `advanced/game_engine_demo.cryo` | multi-threaded SoA ECS physics (`fbuf_*`), `parallel_tiles` shading, 3D Z-buffered lit cube (`surf_tri`), sprite blitting & binary BMP export | pyro/go |
 
 ## Foreign blocks and embedding
 

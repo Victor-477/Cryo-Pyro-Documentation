@@ -253,3 +253,21 @@ All helpers below are lowered in `Cryo/parser.py` and run identically across bac
 | `flatten(arr)` | flattens one level of nested arrays |
 | `zip_arr(a, b)` | pairs elements `[a[i], b[i]]` up to `min(len(a), len(b))` |
 | `retry(attempts, fn)` | invokes `fn()` up to `attempts` times on thrown exceptions, re-throwing the last error if all attempts fail |
+
+## Game Engine Math, Zero-Copy Typed Buffers & Native Accelerated Graphics (Phase 21 — Natives 97–119)
+
+Designed for multi-threaded 2D/3D game engines running on Pyro VM (`pyro`, Go/C# VMs), `go`, `node`, and `python`. Colors use the same packed ARGB `0xAARRGGBB` format produced by `rgb(r,g,b)` and `rgba(r,g,b,a)`.
+
+| Builtin | ID | Description |
+|---|---|---|
+| `sin(x)` / `cos(x)` / `tan(x)` / `atan2(y, x)` / `exp(x)` / `log(x)` | 97–102 | hardware floating-point trigonometry and exponential/logarithm |
+| `monotonic_us()` | 103 | sub-millisecond monotonic clock (microseconds) for 60/120/240 FPS frame pacing |
+| `fbuf_new(len)` / `fbuf_get(h, i)` / `fbuf_set(h, i, v)` / `fbuf_len(h)` / `fbuf_free(h)` | 104–108 | contiguous zero-copy shared `float64` buffers (race-free disjoint writes across OS threads for SoA ECS/physics/vertices) |
+| `surf_new(w, h)` / `surf_clear(s, argb)` / `surf_free(s)` | 109–110, 119 | native contiguous `uint32` ARGB framebuffer + `float32` Z-buffer shared across OS threads for tile-parallel rendering |
+| `surf_set(s, x, y, argb)` / `surf_get(s, x, y)` | 111–112 | clipped pixel read/write with source-over alpha blending when `a < 255` |
+| `surf_rect` / `surf_line` / `surf_circle` | 113–115 | native clipped filled rect, Bresenham line, and scanline circle rasterizers (alpha-blended) |
+| `surf_tri(s, coords, argb)` | 116 | native filled triangle rasterizer: 6 coords `[x0,y0,x1,y1,x2,y2]` (2D) or 9 coords `[x0,y0,z0,...]` (3D Z-buffered) |
+| `surf_blit(dst, src, dx, dy)` | 117 | clipped alpha-blended sprite/surface blitting |
+| `surf_save_bmp(s, path)` | 118 | fast binary 24-bit BMP export (sandbox-gated `fs.write`) |
+| `Cryo/lib/threads.cryo` | — | adds `parallel_for_chunked`, `parallel_tiles`, `barrier_new`, `barrier_wait` |
+| `Cryo/lib/gfx.cryo` | — | `Vec2`/`Vec3` 3D math, `project_3d`, `draw_mesh_tri_lit`, `color_lerp`, `color_shade`, `FixedClock`, `ecs_integrate_2d` |
