@@ -105,6 +105,18 @@ Whole terminal applications, not snippets — the closest thing to "what does wr
 | `ai/pyro_ai_inspector_agent.cryo` | `.pyro` static audit, LLM manifest, OpenAI/Anthropic tool schemas & forced-sandbox `pyro_ai_safe_call` | pyro |
 | `ai/multi_agent_orchestrator.cryo` | `schema`, `skill`, `tool fn`, `llm_try` (`LlmOk`/`LlmFailed`) & concurrent `spawn`/`await` agents | go |
 | `ai/ai_code_sandbox_runner.cryo` | AI code-gen safety loop: native `cryoc_native` compile + `pyro_audit` + forced-sandbox execution | pyro |
+| `ai/agent_with_pyroa.cryo` | dual output (`.pyro` + `.pyroa`) industrial triage AI agent with `/// @role/@goal/@rule/@deny/@flow`, `schema` & `tool fn` | pyro |
+
+## Medium-scale real-world applications (`Cryo/examples/apps/`)
+
+Runnable medium-scale applications verified with byte-identical output across `pyro`, `go`, `node`, and `python`:
+
+| Example | Demonstrates | Backends |
+|---|---|---|
+| `apps/fintech_microtx_saas.cryo` | Multi-tenant SaaS & microtransaction clearinghouse: PBKDF2, HS256 JWT, RBAC, tenant-bound AES-256-GCM vault, signed webhooks, rate limiter, double-entry micro-ledger, escrow & SHA-256 chain audit | pyro/go/node/python |
+| `apps/hospital_triage_er.cryo` | Emergency Room Manchester/MEWS clinical triage, priority bed dispatch (ICU/Trauma/Cardio/General), patient-bound AES-256-GCM notes & SHA-512 shift handoff seal | pyro/go/node/python |
+| `apps/smart_logistics_warehouse.cryo` | Warehouse SKU reorder & FIFO expiry audit, cold-chain temperature excursion compliance, 2-opt delivery route optimizer, cent-exact freight manifest & HMAC-SHA256 driver seal | pyro/go/node/python |
+| `apps/personal_budget_vault.cryo` | Zero-float personal monthly budget, category overspend alerts, penny-accurate roommate bill splitter (`money_allocate`), compound-interest goal forecaster & PBKDF2+AES-256-GCM encrypted backup | pyro/go/node/python |
 
 ## Advanced architecture & concurrency
 
