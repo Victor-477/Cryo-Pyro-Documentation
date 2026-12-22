@@ -145,3 +145,5 @@ burnout clean
 burnout config show | auto-update on|off | langs +rust
 burnout update --check | update [--accept]
 ```
+
+> For live-measured feature certification across all backends, compilation throughput up to 600 functions, 500k TCO / 1M loop / multi-thread / GFX / microtransaction stress benchmarks, and known boundaries, see [Capabilities & Stress Report](#/capacidades-e-estresse).

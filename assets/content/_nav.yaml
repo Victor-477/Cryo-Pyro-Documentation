@@ -17,7 +17,7 @@
   pages: ["schema", "tools", "agent", "llm-real", "skills", "maquina"]
 - title: "The Burnout Compiler"
   dir: "burnoutCompiler"
-  pages: ["cli", "backends", "estrangeiros", "semantica", "seguranca", "biblioteca"]
+  pages: ["cli", "backends", "estrangeiros", "semantica", "seguranca", "biblioteca", "capacidades-e-estresse"]
 - title: "Pyro — Bytecode & VM"
   dir: "pyroBytecodeVM"
   pages: ["pyro-formato", "pyro-isa", "pyro-vm", "depuracao", "integridade"]
