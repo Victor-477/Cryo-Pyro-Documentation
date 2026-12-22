@@ -239,3 +239,17 @@ Import via `import "lib/pyro_ai.cryo"` to let AI agents inspect, audit, expose a
 | `mutex_new()` / `mutex_lock(m)` / `mutex_unlock(m)` / `with_lock(m, fn)` | mutual exclusion locks (natives 89–91; `with_lock` desugared) |
 | `atomic_new(v)` / `atomic_load(a)` / `atomic_store(a, v)` / `atomic_add(a, d)` / `atomic_cas(a, o, n)` | lock-free 64-bit atomics (natives 92–96) |
 | `Cryo/lib/threads.cryo` | `parallel_map`, `parallel_for`, `atomic_max`, `atomic_min` |
+
+## Functional Collection & Reliability Helpers (Phase 20 — 0 natives)
+
+All helpers below are lowered in `Cryo/parser.py` and run identically across backends without adding VM natives:
+
+| Builtin | Description |
+|---|---|
+| `map_merge(a, b)` | returns a new map with all entries of `a` overridden by `b` (also backs `{...a, ...b}` map spread) |
+| `take(arr, n)` / `drop(arr, n)` | returns the first `n` elements / all elements after the first `n` |
+| `chunk(arr, size)` | splits `arr` into fixed-size sub-arrays (last chunk may be shorter) |
+| `unique(arr)` | deduplicates `arr` preserving first-seen order |
+| `flatten(arr)` | flattens one level of nested arrays |
+| `zip_arr(a, b)` | pairs elements `[a[i], b[i]]` up to `min(len(a), len(b))` |
+| `retry(attempts, fn)` | invokes `fn()` up to `attempts` times on thrown exceptions, re-throwing the last error if all attempts fail |

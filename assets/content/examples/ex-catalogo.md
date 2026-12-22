@@ -1,7 +1,7 @@
 ---
 title: "The full catalog"
 group: "Examples"
-lead: "Every example that ships with the project — 45 programs under `cryo/examples/` — with what each one demonstrates and the backends it runs on."
+lead: "Every example that ships with the project — including advanced architecture & AI agent examples under `cryo/examples/` — with what each one demonstrates and the backends it runs on."
 ---
 This is the complete list, generated from the directory rather than curated, so nothing shipped is missing from it. Run any of them the same way:
 
@@ -102,6 +102,18 @@ Whole terminal applications, not snippets — the closest thing to "what does wr
 | `example_agent_pedido.cryo` | an e-commerce agent with six tools | go |
 | `example_agent_landpage.cryo` | an agent that creates and opens a landing page | go |
 | `example_pyro.cryo` | native skills + machine access | go |
+| `ai/pyro_ai_inspector_agent.cryo` | `.pyro` static audit, LLM manifest, OpenAI/Anthropic tool schemas & forced-sandbox `pyro_ai_safe_call` | pyro |
+| `ai/multi_agent_orchestrator.cryo` | `schema`, `skill`, `tool fn`, `llm_try` (`LlmOk`/`LlmFailed`) & concurrent `spawn`/`await` agents | go |
+| `ai/ai_code_sandbox_runner.cryo` | AI code-gen safety loop: native `cryoc_native` compile + `pyro_audit` + forced-sandbox execution | pyro |
+
+## Advanced architecture & concurrency
+
+| Example | Demonstrates | Backends |
+|---|---|---|
+| `advanced/expr_interpreter.cryo` | recursive ADT evaluator, `match` expressions, automatic TCO, `|>`, default params, struct destructuring & `defer` | pyro/node/python |
+| `advanced/parallel_mapreduce.cryo` | real OS multi-threading (`parallel_map`, `parallel_for`, CSP channels, `atomic_max`, mutex + `defer`) | pyro/go |
+| `advanced/polyglot_analytics.cryo` | inline `>Python(...)` & `>Node(...)` blocks + `polyglot_exec` running directly on the Pyro VM | pyro |
+| `advanced/resilient_workflow.cryo` | struct/array destructuring, array/map spread, `?.`, `??=`, `decimal`, `hmac_sha256`, `retry`, `unique`, `chunk` & `defer` | pyro/node/python |
 
 ## Foreign blocks and embedding
 
