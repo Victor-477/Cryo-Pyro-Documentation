@@ -51,3 +51,36 @@ Demonstrates a complete safety loop for LLM-generated code in pure Cryo: compile
 python Burnout/cryoc.py Cryo/examples/ai/ai_code_sandbox_runner.cryo --backend pyro -o build/ai_sandbox.pyro
 build/pyrovm.exe build/ai_sandbox.pyro build/cryoc_native.exe build
 ```
+
+## 5. AI-Native Compiled Instructions (`.pyroa` — PYROA v1)
+
+`.pyroa` is a compact binary instruction format (`Pyro/PYROA_FORMAT.md`) designed specifically for AI agents instead of verbose human Markdown. It compiles prose into typed symbolic directives (`@ROLE`, `!GOAL`, `!RULE[P0|P1]`, `!DENY`, `!TOOL`, `!FN`, `!SCHEMA`, `!PERM`, `!FLOW:a>>>b>>>c`, `!CTX`), interns repeated terms into a `$0..$N` binary dictionary, and seals the payload with a canonical 64-byte SHA-256 integrity footer.
+
+### Route A — Compile Markdown (`.md`) directly to `.pyroa` (`Cryo/examples/ai/agent_playbook.md`)
+
+```bash
+# Native standalone Burnout (zero Python required)
+burnout build Cryo/examples/ai/agent_playbook.md -o build/agent_playbook.pyroa
+burnout pyroa inspect build/agent_playbook.pyroa
+burnout pyroa decode  build/agent_playbook.pyroa
+burnout pyroa verify  build/agent_playbook.pyroa
+
+# Or via cryoc.py
+python Burnout/cryoc.py Cryo/examples/ai/agent_playbook.md -o build/agent_playbook.pyroa
+python Burnout/cryoc.py pyroa verify build/agent_playbook.pyroa
+```
+
+### Route B — Dual Output (`.pyro` + companion `.pyroa`) from `.cryo` (`Cryo/examples/ai/agent_with_pyroa.cryo`)
+
+When a `.cryo` file contains AI directives (`/// @role`, `@goal`, `@rule`, `@deny`, `@flow`, `@ctx`), `tool fn`, `schema`, or `llm`/`agent` calls (or when `--emit-pyroa` is passed), Burnout automatically produces **two artifacts**:
+1. `<stem>.pyro` — executable Pyro VM bytecode
+2. `<stem>.pyroa` — companion AI instruction binary linked via `@BIN:` and `@BSHA:`
+
+```bash
+# Native Burnout emits BOTH build/agent_with_pyroa.pyro AND build/agent_with_pyroa.pyroa
+burnout build Cryo/examples/ai/agent_with_pyroa.cryo -o build/agent_with_pyroa.pyro
+burnout run   build/agent_with_pyroa.pyro
+burnout pyroa decode build/agent_with_pyroa.pyroa
+```
+
+Cryo programs can also verify and decode `.pyroa` files at runtime using `Cryo/lib/pyro_ai.cryo` (`pyroa_verify`, `pyroa_inspect`, `pyroa_decode`).

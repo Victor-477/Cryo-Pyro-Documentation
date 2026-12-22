@@ -271,3 +271,4 @@ Designed for multi-threaded 2D/3D game engines running on Pyro VM (`pyro`, Go/C#
 | `surf_save_bmp(s, path)` | 118 | fast binary 24-bit BMP export (sandbox-gated `fs.write`) |
 | `Cryo/lib/threads.cryo` | — | adds `parallel_for_chunked`, `parallel_tiles`, `barrier_new`, `barrier_wait` |
 | `Cryo/lib/gfx.cryo` | — | `Vec2`/`Vec3` 3D math, `project_3d`, `draw_mesh_tri_lit`, `color_lerp`, `color_shade`, `FixedClock`, `ecs_integrate_2d` |
+| `Cryo/lib/pyro_ai.cryo` | — | `.pyro` inspection/audit/sandbox calls (`pyro_inspect`, `pyro_audit`, `pyro_to_tools_json`, `pyro_ai_safe_call`) and `.pyroa` PYROA v1 verification/decoding (`pyroa_verify`, `pyroa_inspect`, `pyroa_decode`) |

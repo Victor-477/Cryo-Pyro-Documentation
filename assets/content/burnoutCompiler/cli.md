@@ -13,7 +13,8 @@ python burnout/cryoc.py <file.cryo> [options]
 
 | Option | Effect |
 |---|---|
-| `--backend {auto,go,c,asm,pyro,node,wasm,frontend}` | Choose the generator; `auto` picks the best for the program (default: `go`). `frontend` assembles [html/javascript/CSS blocks](#/frontend) into a page |
+| `--backend {auto,go,c,asm,pyro,pyroa,node,python,st,scl,wasm,csharp,cpp,frontend}` | Choose the generator; `auto` picks the best for the program (default: `go`). `pyroa` compiles `.md`/`.cryo` into AI-native `.pyroa` instruction binaries; `frontend` assembles [html/javascript/CSS blocks](#/frontend) into a page |
+| `--emit-pyroa` | Force emitting a companion `.pyroa` AI instruction binary alongside compiled output (automatic for `.cryo` files with AI directives, `tool fn`, `schema`, or `llm`/`agent` calls) |
 | `--emit {html,pyro}` | `frontend` backend only: one self-contained vanilla file, or an `.html` shell plus `app.wasm` |
 | `--run` | Compile and then execute |
 | `-o, --output <file>` | Output artifact path |
@@ -108,13 +109,21 @@ Built with `python Burnout/cryoc.py build-self --verify` (~7.2 MB stripped, zero
 
 ```bash
 # Cryo native execution, incremental SHA-256 cached builds & standalone executables
-burnout run app.cryo [args...] [--time] [--no-cache]
-burnout build app.cryo [-o out.pyro] [--time] [--no-cache]
+burnout run app.cryo [--sandbox] [args...] [--time] [--no-cache]
+burnout build app.cryo [-o out.pyro] [--time] [--no-cache] [--emit-pyroa]
+burnout build agent.md [-o agent.pyroa]       # compiles Markdown -> AI-native .pyroa
 burnout bundle app.cryo [-o app.exe]
 
-# Intelligent diagnostics (caret ^, Levenshtein "did you mean", JSON), advisor & explainer
+# AI-native .pyroa instructions (compiled Markdown or dual-output .cryo companions)
+burnout pyroa build <file.md|.cryo> [-o out.pyroa]
+burnout pyroa inspect <file.pyroa> [--json]
+burnout pyroa decode <file.pyroa> [--compact]
+burnout pyroa verify <file.pyroa>
+
+# Intelligent diagnostics (caret ^, Levenshtein "did you mean", JSON), security gate & advisor
 burnout check app.cryo [--json]
-burnout analyze app.cryo [--json]      # PERF-001..003, QUAL-001..002, SEC-001
+burnout analyze app.cryo [--json]      # PERF-001..003, QUAL-001..002, SEC-001..007
+burnout security app.cryo [--strict] [--json]
 burnout explain CRY-E0101              # offline explanation + wrong/fixed examples
 
 # Universal multi-language driver (works even outside the Cryo ecosystem)
