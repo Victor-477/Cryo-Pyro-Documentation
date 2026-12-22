@@ -15,6 +15,8 @@ python burnout/cryoc.py <file.cryo> [options]
 |---|---|
 | `--backend {auto,go,c,asm,pyro,pyroa,node,python,st,scl,wasm,csharp,cpp,frontend}` | Choose the generator; `auto` picks the best for the program (default: `go`). `pyroa` compiles `.md`/`.cryo` into AI-native `.pyroa` instruction binaries; `frontend` assembles [html/javascript/CSS blocks](#/frontend) into a page |
 | `--emit-pyroa` | Force emitting a companion `.pyroa` AI instruction binary alongside compiled output (automatic for `.cryo` files with AI directives, `tool fn`, `schema`, or `llm`/`agent` calls) |
+| `--profile {balanced,speed,size,portable,strict}` | Deterministic compilation decision profile: `balanced` (default, Pyro VM first), `speed` (escalates nested-loop/compute workloads to native `go`), `size`/`portable` (compact `.pyro`, conservative inlining), `strict` (sandbox-enforced backends only) |
+| `--plan` | Print the deterministic compilation plan (workload metrics, candidate feasibility/scores, adaptive pass schedule, dual `.pyroa` status, and recommendations) |
 | `--emit {html,pyro}` | `frontend` backend only: one self-contained vanilla file, or an `.html` shell plus `app.wasm` |
 | `--run` | Compile and then execute |
 | `-o, --output <file>` | Output artifact path |
@@ -91,7 +93,9 @@ python burnout/cryoc.py app.cryo --backend node --emit-only --show-code
 # Compile the same source to multiple backends in one invocation
 python burnout/cryoc.py app.cryo --backends pyro,go,node,python,c -o build/multi
 
-# Diagnostics, scaffolding, docs, and code explanations
+# Diagnostics, deterministic planner, scaffolding, docs, and code explanations
+python burnout/cryoc.py plan app.cryo [--profile balanced|speed|size|portable|strict] [--sandbox] [--json]
+python burnout/cryoc.py app.cryo --backend auto --profile speed --plan
 python burnout/cryoc.py app.cryo --diagnostics=json
 python burnout/cryoc.py explain CRY-E0202
 python burnout/cryoc.py new myapp --template cli|lib|web|plugin-emp
@@ -110,7 +114,8 @@ Built with `python Burnout/cryoc.py build-self --verify` (~7.2 MB stripped, zero
 ```bash
 # Cryo native execution, incremental SHA-256 cached builds & standalone executables
 burnout run app.cryo [--sandbox] [args...] [--time] [--no-cache]
-burnout build app.cryo [-o out.pyro] [--time] [--no-cache] [--emit-pyroa]
+burnout build app.cryo [-o out.pyro] [--time] [--no-cache] [--emit-pyroa] [--plan] [--profile P]
+burnout plan app.cryo [--profile balanced|speed|size|portable|strict] [--sandbox] [--json]
 burnout build agent.md [-o agent.pyroa]       # compiles Markdown -> AI-native .pyroa
 burnout bundle app.cryo [-o app.exe]
 
