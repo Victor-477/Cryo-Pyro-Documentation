@@ -101,3 +101,33 @@ python burnout/cryoc.py app.cryo --opt-report
 ## Where the artifacts go
 
 Without `-o`, output goes to `build/` with the same base name as the source and the backend extension (`.go`, `.pyro`, `.c`, `.s`). The `.cryo` sources stay separate from generated artifacts.
+
+## Standalone Native Burnout CLI (`burnout` / `cryoc_native` v1.2.0)
+
+Built with `python Burnout/cryoc.py build-self --verify` (~7.2 MB stripped, zero external runtime required for Cryo):
+
+```bash
+# Cryo native execution, incremental SHA-256 cached builds & standalone executables
+burnout run app.cryo [args...] [--time] [--no-cache]
+burnout build app.cryo [-o out.pyro] [--time] [--no-cache]
+burnout bundle app.cryo [-o app.exe]
+
+# Intelligent diagnostics (caret ^, Levenshtein "did you mean", JSON), advisor & explainer
+burnout check app.cryo [--json]
+burnout analyze app.cryo [--json]      # PERF-001..003, QUAL-001..002, SEC-001
+burnout explain CRY-E0101              # offline explanation + wrong/fixed examples
+
+# Universal multi-language driver (works even outside the Cryo ecosystem)
+burnout run main.go | app.py | index.js | main.rs | main.c | main.cpp
+burnout check script.js
+burnout langs
+burnout doctor
+
+# Workflow, portable distribution & signed opt-in auto-update
+burnout init my_app --template cli|lib|game
+burnout portable ./burnout-portable --langs cryo,go,node,python
+burnout watch src/main.cryo
+burnout clean
+burnout config show | auto-update on|off | langs +rust
+burnout update --check | update [--accept]
+```

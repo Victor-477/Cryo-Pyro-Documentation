@@ -1,8 +1,52 @@
 ---
 title: "Installation"
 group: "Getting Started"
-lead: "The Cryo compiler is written in Python. Extra dependencies depend only on the backend you use."
+lead: "Install Burnout as a 100% standalone native universal compiler (zero Python/Go/Node required for Cryo) — globally or in project-local portable mode."
 ---
+## Standalone Native Installer (Recommended — Zero Python for Cryo)
+
+Burnout v1.2.0 runs on its own native architecture (self-hosted Cryo + stripped Pyro VM, ~7.2 MB) with built-in SHA-256 incremental build cache, universal multi-language orchestration, smart diagnostics, and opt-in signed auto-update.
+
+### Windows (PowerShell)
+
+```powershell
+# Interactive wizard (choose global vs portable, extra languages, and auto-update consent)
+.\Burnout\scripts\install.ps1
+
+# Non-interactive global install with selected languages + signed auto-update
+.\Burnout\scripts\install.ps1 -Langs "cryo,go,node,python,rust" -AutoUpdate
+
+# Portable mode inside your project folder (never modifies PATH or global settings)
+.\Burnout\scripts\install.ps1 -Portable -InstallDir ".\burnout-portable" -NoAutoUpdate
+```
+
+### Linux / macOS (POSIX sh)
+
+```bash
+# Interactive wizard
+./Burnout/scripts/install.sh
+
+# Non-interactive global install
+./Burnout/scripts/install.sh --langs "cryo,go,node,python,rust" --auto-update
+
+# Project-local portable bundle
+./Burnout/scripts/install.sh --portable --dir ./burnout-portable --no-auto-update
+```
+
+### Creating a Portable Bundle Anytime
+
+From an already-installed `burnout` binary (or via `Burnout/scripts/make_portable.py`):
+
+```bash
+burnout portable ./burnout-portable --langs cryo,go,node,python
+# or build a zip archive:
+python Burnout/scripts/make_portable.py ./burnout-portable --zip
+```
+
+Inside a portable directory, `burnout.json` sets `"portable": true`, keeping `.burnout-cache/` and `@std/` (`lib/*.cryo`) self-contained inside the project.
+
+## Building from Source (Python reference driver)
+
 ## Requirements
 
 | You want to... | You need |
