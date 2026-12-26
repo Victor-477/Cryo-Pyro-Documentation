@@ -18,7 +18,7 @@ try {
 }
 ```
 
-> `try/catch/finally` works on the **go**, **node** and **pyro** backends. On Go it is `func(){ defer/recover }()` and `throw` becomes `panic`; on the Pyro VM there are dedicated instructions (`TRYPUSH`/`THROW`) with a handler stack. Low-level safety aborts (division by zero, out-of-bounds index) are fail-fast on the Pyro VM — on Go they are catchable via recover.
+> `try/catch/finally` works on the **go**, **node** and **pyro** backends. On Go it is `func(){ defer/recover }()` and `throw` becomes `panic`; on the Pyro VM there are dedicated instructions (`TRYPUSH`/`THROW`) with a handler stack. Runtime faults — integer overflow, division by zero, an out-of-bounds index — are caught too, on all of them. Converting malformed text is the exception: `to_int("abc")` ends the program on the Pyro VM and is caught on Go; use `parse_int` for text that came from outside.
 
 ## assert
 
