@@ -26,7 +26,7 @@
   pages: ["selfhost", "nativo", "wasm", "fullstack", "frontend", "api"]
 - title: "Ecosystem"
   dir: "ecosystem"
-  pages: ["playground", "editor", "lsp", "formatador", "pacotes", "testes", "bibliotecas", "roadmap"]
+  pages: ["playground", "editor", "lsp", "formatador", "pacotes", "testes", "stdlib", "bibliotecas", "roadmap"]
 - title: "Reference"
   dir: "reference"
   pages: ["builtins", "palavras-key"]

@@ -3,6 +3,9 @@ title: "Writing a library"
 group: "Ecosystem"
 lead: "A Cryo library is a module with a `pub` API, shipped as a package and tested with `cryoc test`. Written in plain Cryo, it runs on every backend unchanged."
 ---
+Before writing one, check the [standard library](#/stdlib): text, CSV, paths,
+validation, command lines and more already ship with the compiler as `@std/…`.
+
 ## The shape of a library
 
 A library is an ordinary `.cryo` file. What it marks `pub` is its API.
@@ -60,11 +63,11 @@ try {
 }
 ```
 
-Keep `throw` for bad arguments. What a library must **not** do is lean on the
-fail-fast safety aborts: integer overflow, `to_int("abc")` and an
-out-of-bounds index end the process, and no `catch` can stop that. Validate
-first, or use the forms that return instead of aborting, such as `parse_int`,
-`parse_number` and `checked_add` (see [Builtins](#/builtins)).
+Integer overflow, division by zero and an out-of-bounds index can be caught the
+same way. Converting malformed text cannot, on the Pyro VM: `to_int("abc")` and
+`json_decode("{")` still end the program there. For text that came from outside,
+use the forms that return instead of aborting, such as `parse_int` and
+`parse_number` (see [Builtins](#/builtins)).
 
 ## Shipping it as a package
 
@@ -147,11 +150,9 @@ python burnout/cryoc.py Cryo_Calculator/main.cryo --backend pyro --run
 
 ## What is not there yet
 
-- **No standard library to import by name.** A shared module is reached by a
-  relative path or a `path` dependency. A built-in `@std/...` shipped with the
-  compiler has been proposed in
-  [`burnout/docs/BIBLIOTECAS.md`](https://github.com/Victor-477/Burnout/blob/main/docs/BIBLIOTECAS.md),
-  together with git dependencies pinned to a commit.
+- **No download of a dependency.** A dependency is a path you already have on
+  disk. Git dependencies pinned to a commit are proposed in
+  [`burnout/docs/BIBLIOTECAS.md`](https://github.com/Victor-477/Burnout/blob/main/docs/BIBLIOTECAS.md).
 - **`print` of a `number` is not identical on every backend.** For example,
   `1e10 + 1.0` prints `1.0000000001e+10` on pyro and go, `10000000001` on node
   and `1e+10` on c. If a library's output must be byte-identical, format it

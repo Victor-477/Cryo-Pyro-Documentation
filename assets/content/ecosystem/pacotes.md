@@ -55,6 +55,10 @@ mean a local directory to a reader and a dependency to the compiler — or the
 other way round — and which one you got would change as files appeared and
 disappeared on disk.
 
+One name is reserved: `@std/...` is the [standard library](#/stdlib) that ships
+with the compiler. It works without a `cryo.toml`, and declaring a dependency
+called `std` is an error.
+
 Because only `@name/...` is claimed, **adding a `cryo.toml` to an existing
 project cannot change what any of its existing imports mean.** A project with no
 `@` import never reads a manifest at all.
