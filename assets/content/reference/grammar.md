@@ -13,7 +13,8 @@ int_lit      = decimal_digits
              | "0b" bin_digits
              | "0o" oct_digits ;
 float_lit    = decimal_digits "." decimal_digits [ ("e" | "E") ["+" | "-"] decimal_digits ] ;
-string_lit   = '"' { string_char | escape_seq | "${" interpolation "}" } '"' ;
+string_lit   = '"' { string_char | escape_seq | "${" interpolation "}" } '"'
+             | '"""' newline { string_char | newline | escape_seq | "${" interpolation "}" } '"""' ;
 escape_seq   = "\\" ( "n" | "r" | "t" | "\\" | '"' | "$" | "0" ) ;
 bool_lit     = "true" | "false" ;
 null_lit     = "null" ;
@@ -61,7 +62,7 @@ fn(int) -> int dobro = (int x) => x * 2;
 ```ebnf
 program      = { top_stmt } EOF ;
 top_stmt     = [ "pub" ] ( fn_decl | tool_decl | test_decl | struct_decl
-                         | enum_decl | trait_decl | const_decl )
+                         | enum_decl | trait_decl | const_decl | type_decl )
              | impl_decl | skill_decl | permissions_decl
              | import_stmt | library_stmt | stmt ;
 
@@ -73,16 +74,19 @@ fn_decl      = "fn" identifier [ type_params ] "(" [ param_list ] ")"
 tool_decl    = "tool" fn_decl ;
 test_decl    = "test" "fn" identifier "(" ")" ( "={" { stmt } "}" | "{" { stmt } "}" ) ;
 param_list   = param { "," param } ;
-param        = type identifier ;
+param        = type identifier [ "=" expr ] ;
+type_decl    = "type" identifier "=" type ";" ;
 
 struct_decl  = ( "struct" | "schema" ) identifier [ type_params ]
-               "{" { type identifier ";" } "}" ;
+               "{" { type identifier [ "=" expr ] ";" } "}" ;
 
 enum_decl    = "enum" identifier "{" enum_member { "," enum_member } [ "," ] "}" ;
 enum_member  = identifier [ "(" type { "," type } ")" ] ;
 
 trait_decl   = "trait" identifier "{" { "fn" identifier "(" [ param_list ] ")" [ "->" type ] ";" } "}" ;
-impl_decl    = "impl" ( identifier "for" identifier | identifier ) "{" { fn_decl } "}" ;
+impl_decl    = "impl" ( qualified "for" identifier | identifier ) "{" { fn_decl } "}" ;
+
+qualified    = [ identifier "::" ] identifier ;
 
 const_decl   = "const" type identifier "=" expr [ ";" ] ;
 import_stmt  = "import" string_lit [ "as" identifier ] [ ";" ]
@@ -131,9 +135,12 @@ stmt         = var_decl | assignment | field_assign | index_assign
              | compound_assign | increment | if_stmt | while_stmt
              | do_while_stmt | for_stmt | switch_stmt | match_stmt
              | try_stmt | return_stmt | assert_stmt | safety_block
-             | "break" ";" | "continue" ";" | foreign_block | expr ";" ;
+             | "break" [ identifier ] ";" | "continue" [ identifier ] ";"
+             | identifier ":" ( while_stmt | do_while_stmt | for_stmt )
+             | foreign_block | expr ";" ;
 
-var_decl     = type identifier [ "=" expr ] ";" ;
+var_decl     = type identifier [ "=" expr ] ";"
+             | ( "var" | "let" ) identifier "=" expr ";" ;
 assignment   = identifier "=" expr ";" ;
 field_assign = postfix "." identifier ( "=" | "+=" | "-=" | "*=" | "/=" | "%=" ) expr ";"
              | postfix "." identifier ( "++" | "--" ) ";" ;
@@ -151,7 +158,7 @@ for_stmt     = "for" "(" for_init ";" [ expr ] ";" [ for_upd ] ")" block
 switch_stmt  = "switch" "(" expr ")" "{" { "case" expr ":" { stmt } }
                [ "default" ":" { stmt } ] "}" ;
 match_stmt   = "match" expr "{" { match_arm } "}" ;
-match_arm    = ( "_" | identifier [ "(" [ identifier { "," identifier } ] ")" ] )
+match_arm    = ( "_" | qualified [ "(" [ identifier { "," identifier } ] ")" ] )
                [ "if" expr ] "=>" block ;
 
 try_stmt     = "try" block [ "catch" "(" [ type ] identifier ")" block ]
@@ -198,7 +205,10 @@ fn fluxo(int n) -> int ={
 Da menor para a maior precedência:
 
 ```ebnf
-expr         = ternary ;
+expr         = if_expr | ternary ;
+if_expr      = "if" "(" expr ")" "{" expr "}" "else" ( if_expr | "{" expr "}" ) ;
+arg_list     = arg { "," arg } ;
+arg          = [ identifier ":" ] expr ;
 ternary      = logical_or [ "?" expr ":" ternary ] ;
 logical_or   = logical_and { "||" logical_and } ;
 logical_and  = coalesce { "&&" coalesce } ;
@@ -223,7 +233,7 @@ lambda       = "(" [ param_list ] ")" [ "->" type ] "=>" ( block | expr ) ;
 list_comp    = "[" expr "for" identifier "in" expr [ "if" expr ] "]" ;
 map_comp     = "{" expr ":" expr "for" identifier "in" expr [ "if" expr ] "}" ;
 struct_init  = [ "new" ] identifier [ "<" type { "," type } ">" ]
-               "{" [ identifier ":" expr { "," identifier ":" expr } [ "," ] ] "}" ;
+               "{" [ "..." expr [ "," ] ] [ identifier ":" expr { "," identifier ":" expr } [ "," ] ] "}" ;
 ```
 
 ```cryo
@@ -233,6 +243,25 @@ int[] fatia = base[1..4];
 int? talvez = null;
 int v = talvez ?? 10;
 int r = (v > 5) ? v * 2 : 0;
+string faixa = if (r > 10) { "alta" } else { "baixa" };
+
+type Codigo = int;
+struct Item { Codigo id; int qtd = 1; }
+fn novo(Codigo id, int qtd = 1) -> Item ={ return Item { id: id, qtd: qtd }; }
+Item a = novo(7, qtd: 3);
+Item b = Item { ...a, id: 8 };
+var total = a.qtd + b.qtd;
+
+linhas: for (var i = 0; i < 3; i++) {
+    for (int x in base) {
+        if (x == 2) { continue linhas; }
+        if (x == 4) { break linhas; }
+    }
+}
+
+string texto = """
+    total: ${total}
+    """;
 ```
 
 ---

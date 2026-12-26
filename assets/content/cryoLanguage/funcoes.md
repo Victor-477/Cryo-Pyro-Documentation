@@ -58,6 +58,23 @@ print(greet("Cryo"));             // Olá, Cryo!
 print(greet("Cryo", "Oi"));       // Oi, Cryo!
 ```
 
+## Named arguments
+
+An argument may name its parameter. Named arguments come after the positional
+ones, in any order, and combine with defaults:
+
+```cryo
+fn order(int id, int qty = 1, string note = "") -> string ={
+    return "${id}/${qty}/${note}";
+}
+
+print(order(7, note: "urgent"));      // 7/1/urgent
+print(order(qty: 3, id: 8));          // 8/3/
+```
+
+An unknown name, a parameter given twice and a missing one are compile errors.
+Builtins take their arguments by position only.
+
 ## Pipe operator (`|>`)
 
 Chain transformations left-to-right; `x |> f` lowers to `f(x)` and `x |> f(a, b)` lowers to `f(x, a, b)`:
