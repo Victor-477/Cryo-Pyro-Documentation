@@ -26,7 +26,7 @@ The path is **relative to the importing file**. It works on any backend — reso
 
 ## What a module exports
 
-A module contributes its **declarations**: `fn`, `struct`, `enum`, `const`, `schema`, `tool`, `skill`, and also `import >Lang<` / `library >...<`. Executable statements at the top of an imported module **do not run** — only the entry program executes.
+A module contributes its **declarations**: `fn`, `struct`, `enum`, `const`, `schema`, `tool`, `skill`, `type`, `trait`, `impl`, and also `import >Lang<` / `library >...<`. Executable statements at the top of an imported module **do not run** — only the entry program executes.
 
 ## Namespaces and `pub`
 
@@ -66,6 +66,29 @@ survive between calls without being writable from outside.
 > defect where private items were dropped from the output entirely: a `pub`
 > function calling a private helper — or even a `pub` sibling — was calling
 > something that no longer existed.
+
+### Types, traits and enum members
+
+Whatever is `pub` is written with the prefix, wherever a name can go — a type, a
+trait being implemented, a variant in a `match`:
+
+```cryo
+import "geo.cryo" as g;
+
+struct Square { number side; }
+impl g::Shape for Square {
+    fn area() -> number ={ return this.side * this.side; }
+}
+
+g::Point p = g::Point { x: 1, y: 2 };
+g::Side  s = g::LEFT;                 // same as g::Side.LEFT
+match g::find(p) {
+    g::Found(i)     => { print(i); }
+    g::Not_Found(m) => { print(m); }
+}
+```
+
+The methods of a type come along with it: an `impl` has no name to import.
 
 ## Rules
 

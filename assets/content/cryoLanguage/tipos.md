@@ -42,6 +42,52 @@ An exponent is read only when a digit follows the `e` (after an optional `+` or
 | `T?` | Optional (may be `null`) | [Optionals](#/opcionais) |
 | `future<T>` | Pending result of `spawn` | [Concurrency](#/concorrencia) |
 
+## Type aliases
+
+`type` gives a type another name. It is the same type, not a new one:
+
+```cryo
+type OrderId = int;
+type Stock   = map<string, OrderId>;
+
+OrderId id = 7;
+Stock s = {"bolt": id};
+print(s["bolt"]);
+```
+
+## What the compiler checks
+
+Types are checked before any code is generated, on every backend. The check
+covers initial values, assignments, arguments, returned values, elements of
+arrays and maps, `push` and struct fields:
+
+```text
+[Type Error] cannot return string from a function that returns int
+  --> orders.cryo:3:5
+```
+
+- An `int` is accepted where a `number` is declared, and becomes one. The other
+  way needs `to_int`, `floor` or `round`.
+- A `T?` is not accepted where a `T` is needed. Test it, give a default with
+  `??`, or assert it with `!` — see [Optionals](#/opcionais).
+- A function with a return type has to return, or `throw`, on every path.
+- Fields, types and parameters that do not exist are refused, with a suggestion
+  when one is close.
+- `any` turns the check off for that value. What comes from `json_decode`
+  without `as T`, for example, is `any`.
+
+Where the compiler does not know a type it says nothing: a program is never
+refused on a guess.
+
+| Code | Meaning |
+|---|---|
+| `CRY-E0210` | type mismatch |
+| `CRY-E0211` | the value may be `null` |
+| `CRY-E0212` | unknown type |
+| `CRY-E0213` | a path without `return` |
+
+`cryoc explain CRY-E0210` shows an example of each.
+
 ## Conversions
 
 Builtins convert between primitive types:

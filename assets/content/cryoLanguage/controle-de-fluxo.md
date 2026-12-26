@@ -145,6 +145,37 @@ for (int i = 2; i < n; i++) {
 }
 ```
 
+`break` leaves the nearest loop **or `switch`**; `continue` always goes to the
+nearest loop. A `match` is not a level of its own: a `break` inside an arm leaves
+the loop around it. Leaving a `try` by any of them, or by `return`, runs its
+`finally` first.
+
+### Labels
+
+A label names a loop, so that `break` and `continue` can reach past the inner
+one:
+
+```cryo
+int[][] grid = [[1, 2], [3, 4]];
+rows: for (int[] row in grid) {
+    for (int v in row) {
+        if (v == 2) { continue rows; }
+        if (v == 4) { break rows; }
+        print(v);
+    }
+}
+```
+
+## `if` as a value
+
+Each branch is one expression, and the `else` is required:
+
+```cryo
+int stock = 4;
+string level = if (stock == 0) { "none" } else if (stock < 5) { "low" } else { "ok" };
+print(level);      // low
+```
+
 ## Ternary operator
 
 ```cryo

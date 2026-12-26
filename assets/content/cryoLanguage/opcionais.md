@@ -29,6 +29,18 @@ if (found == null) {
 }
 ```
 
+After the test, the compiler knows the value is there:
+
+```cryo
+fn double(int? x) -> int ={
+    if (x == null) { return 0; }
+    return x * 2;                 // x is an int from here on
+}
+```
+
+Using a `T?` where a `T` is needed, without a test, is a compile error
+(`CRY-E0211`).
+
 ## Unwrap with !
 
 `x!` extracts the value of an optional you know is not null:
