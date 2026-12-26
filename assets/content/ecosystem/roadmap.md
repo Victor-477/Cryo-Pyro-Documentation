@@ -224,6 +224,20 @@ Phase 13 asked *"can the system find its own defects?"*. Phase 14 asks *"does it
 | 16.17 (#28/#35) | ✅ **Node `BigInt` 64-bit `int` & multi-build/inspection CLI** — `int` on `node` migrated to exact 64-bit `BigInt` with fail-fast overflow checks, lossless 64-bit JSON (plus Go VM `dec.UseNumber()`), `checked_*` and `>2^53` re-enabled; added `cryoc inspect` (`--tokens`, `--ast`, `--ir`, `--code`, `--compare`, `--json`), `--show-code`, and `--backends` |
 | A2 / A5 | ✅ **Architecture decisions recorded** — Burnout + Pyro internal stack is the official production engine (A2); merges `dev → main` happen in waves after substantial update batches (A5) |
 
+## Phase 28 — Types that are checked, and one meaning everywhere — ✅ done
+
+| Item | Description |
+|---|---|
+| 28.1 | ✅ **[Type checking in the front-end](#/tipos)** — initial values, assignments, arguments, returns, elements and fields are checked before code generation, for every backend; optionals narrow after a test; `CRY-E0210`–`CRY-E0213` |
+| 28.2 | ✅ **[`type` aliases, `var`/`let` inference](#/sintaxe)**, **[named arguments](#/funcoes)**, **[`if` as a value and loop labels](#/controle-de-fluxo)**, **[`"""` text blocks](#/sintaxe)** |
+| 28.3 | ✅ **[Field defaults, `...base`, zero of the type](#/structs-enums)** — a field left out no longer means something different on each backend |
+| 28.4 | ✅ **[Reflection at compile time](#/structs-enums)** — `fields_of`, `members_of`, `name_of`, `parse_enum` |
+| 28.5 | ✅ **[Modules export everything they declare](#/modulos)** — traits, `impl`s, aliases and enum members (`g::LEFT`, `g::Found(x)`), `impl g::Trait for T` |
+| 28.6 | ✅ **Enums** — variants with `_` in the name match; two enums may share a member name |
+| 28.7 | ✅ **[Control flow has one meaning](#/controle-de-fluxo)** — `break` in a `switch` or `match`, and `finally`, on `return`/`break`/`continue`/`throw`, agree on every backend and in the self-hosted compiler. The rest of the new syntax is not in the self-hosted parser yet |
+| 28.8 | ✅ **C** — typed array and map literals, nested arrays, `try` with a handler stack; the C VM builds again and has SHA-512 and PBKDF2 |
+| 28.9 | ✅ **[`json_decode … as T`](#/json)** — a `number` field written without a fraction is a `number`; go no longer loses the non-string values of a `map<string,string>` |
+
 ## Principles
 
 1. **Modules first** — no large project fits in one file.

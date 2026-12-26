@@ -16,6 +16,20 @@ bool   active   = true;
 
 The semicolon ends a statement. Whitespace and line breaks are free.
 
+### `var` and `let`
+
+`var` and `let` take the type of the initial value. The variable is as typed as
+if you had written it; the two words mean the same.
+
+```cryo
+var total = 10;            // int
+let label = "total";       // string
+for (var i = 0; i < 3; i++) { print(i); }
+```
+
+They need something to take the type from: `var x;` and `var x = null;` are
+errors.
+
 ## Constants
 
 Use `const` for immutable values (typically at the top of the file):
@@ -58,6 +72,24 @@ print("area = ${circleArea(2.5)}");
 ```
 
 The compiler desugars it to concatenation with `to_string(...)` — works on the pyro, go and node backends. `${` without a closing `}`, an empty `${}`, or a fragment that is not a single complete expression (`${x y}`) are syntax errors.
+
+### Text over several lines
+
+`"""` opens a text block. The line break after the opening quotes and the one
+before the closing quotes are not part of the text, and the indentation of the
+closing quotes is removed from every line. Interpolation and escapes work as in
+any string; a plain `"` needs no escape.
+
+```cryo
+int id = 7;
+string body = """
+    {
+      "id": ${id},
+      "status": "OPEN"
+    }
+    """;
+print(body);
+```
 
 ### Writing a literal `${...}`
 

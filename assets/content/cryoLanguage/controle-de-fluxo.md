@@ -145,6 +145,37 @@ for (int i = 2; i < n; i++) {
 }
 ```
 
+`break` leaves the nearest loop **or `switch`**; `continue` always goes to the
+nearest loop. A `match` is not a level of its own: a `break` inside an arm leaves
+the loop around it. Leaving a `try` by any of them, or by `return`, runs its
+`finally` first.
+
+### Labels
+
+A label names a loop, so that `break` and `continue` can reach past the inner
+one:
+
+```cryo
+int[][] grid = [[1, 2], [3, 4]];
+rows: for (int[] row in grid) {
+    for (int v in row) {
+        if (v == 2) { continue rows; }
+        if (v == 4) { break rows; }
+        print(v);
+    }
+}
+```
+
+## `if` as a value
+
+Each branch is one expression, and the `else` is required:
+
+```cryo
+int stock = 4;
+string level = if (stock == 0) { "none" } else if (stock < 5) { "low" } else { "ok" };
+print(level);      // low
+```
+
 ## Ternary operator
 
 ```cryo
@@ -195,4 +226,34 @@ Unpack elements with optional `_` skips and trailing `...T[] rest` slices:
 
 ```cryo
 [int first, _, int third, ...int[] rest] = [10, 20, 30, 40, 50];
+```
+
+## Struct destructuring
+
+Extract typed fields from a struct (with optional `: alias` renaming) in one statement — works across `pyro`, `go`, `node`, and `python`:
+
+```cryo
+struct User { string name; int age; }
+User u = User { name: "Ada", age: 36 };
+{string name, int age: years} = u;
+```
+
+## Null-coalescing assignment (`??=`)
+
+Assigns the right-hand side **only when the target is `null`** (lazy evaluation — the RHS is not evaluated if the target is already non-null). Works on local variables, struct fields, and map entries:
+
+```cryo
+string? host = null;
+host ??= "127.0.0.1";
+cfg.port ??= 8080;
+headers["x-env"] ??= "prod";
+```
+
+## Array and map spread (`...`)
+
+Compose new arrays and maps without mutating the originals:
+
+```cryo
+int[] merged = [0, ...batch_a, ...batch_b, 99];
+map<string, any> cfg = {...defaults, ...overrides, "region": "LATAM"};
 ```

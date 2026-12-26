@@ -46,6 +46,13 @@ print(r.ok);         // true
 print(r.message);   // created
 ```
 
+A `number` written without a fraction (`"price": 3`) is still a `number` after
+`as T`, at any depth, so `r.price / 2` is `1.5` on every backend. A missing
+required field or one of the wrong type throws; a missing `T?` is `null`.
+
+`as map<string,string>` is meant for reading objects of mixed content, such as a
+request body: scalars of another type are kept, not refused.
+
 ## Relation to LLM
 
 The `llm("model", prompt) as Type` form uses the same typed-deserialization mechanism behind **structured output**. See [schema & structured output](#/schema).

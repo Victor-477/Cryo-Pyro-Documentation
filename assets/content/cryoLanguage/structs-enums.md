@@ -44,6 +44,40 @@ impl Sensor {
 }
 ```
 
+### Fields left out, and field defaults
+
+A field may declare a default. A field you leave out of the literal gets its
+default, or else the **zero of its type** — `0`, `0.0`, `""`, `false`, `[]`,
+`{}`, the first member of a plain enum, and `null` for everything else. The same
+goes for a variable declared without a value.
+
+```cryo
+struct Order {
+    int    id;
+    string status = "OPEN";
+    int[]  items;
+    int?   approved_by;
+}
+
+Order o = Order { id: 7 };
+print(o.status);                 // OPEN
+print(len(o.items));             // 0
+print(o.approved_by == null);    // true
+```
+
+### Copying with changes: `...base`
+
+`...base` first in a literal copies every field you do not name. `base` is
+evaluated once and is not modified:
+
+```cryo
+Order closed = Order { ...o, status: "CLOSED" };
+print(o.status);        // OPEN
+print(closed.id);       // 7
+```
+
+The copy is shallow: an array field is the same array in both.
+
 ### Reference semantics on function calls
 
 Structs have **reference semantics** across every backend (`pyro`, `go`, `node`, `c`, `cpp`, `csharp`). Passing a struct to a function passes a handle to the same instance, so field mutations inside the callee are visible to the caller:
@@ -91,6 +125,52 @@ fn descLevel(Level nv) -> string ={
 }
 
 string txt = descLevel(Level_HIGH);
+```
+
+### Two enums with the same member
+
+When two enums share a member name, the bare name means the one that **fits the
+place it is used in**: the declared type of the variable, parameter, return
+value, or the other side of `==`, a `switch` or a `match`.
+
+```cryo
+enum Order  { OPEN, DONE }
+enum Ticket { NEW, DONE, OPEN }
+
+fn show(Ticket t) -> string ={
+    switch (t) {
+        case OPEN: return "open ticket";
+        default:   return "other";
+    }
+}
+
+Order  o = OPEN;      // Order_OPEN
+Ticket t = OPEN;      // Ticket_OPEN
+print(show(OPEN));    // open ticket
+```
+
+Where nothing says which one is meant (`var x = OPEN;`), it is the enum declared
+last; write `Order.OPEN` to choose.
+
+## Reflection
+
+These are resolved by the compiler, so they cost nothing at run time and work on
+every backend:
+
+| Call | Result |
+|---|---|
+| `fields_of(Struct)` | `string[]` with the field names, in order |
+| `members_of(Enum)` | an array with every member of a plain enum |
+| `name_of(value)` | the member name of an enum value |
+| `parse_enum(Enum, text)` | the member called `text`, or `null` |
+
+```cryo
+struct Item { int id; string name; }
+enum Color { GREEN, BLUE }
+
+print(join(fields_of(Item), ","));                  // id,name
+for (Color c in members_of(Color)) { print(name_of(c)); }
+print(parse_enum(Color, "PINK") == null);           // true
 ```
 
 ## Coverage by backend

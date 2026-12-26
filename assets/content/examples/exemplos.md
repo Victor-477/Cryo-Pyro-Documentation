@@ -33,10 +33,12 @@ python burnout/cryoc.py cryo/examples/example_agent_pedido.cryo --backend go --r
 
 | If the example uses | Reach for |
 |---|---|
-| the core language, stdlib, collections, JSON | `pyro` — and it also runs on `go` and `node` |
-| concurrency, LLM/agents, skills, machine access | `go` |
+| the core language, stdlib, collections, JSON, destructuring, spread | `pyro` — and it also runs on `go`, `node`, and `python` |
+| real multi-core OS threads, channels, mutexes, atomics (`Cryo/lib/threads.cryo`) | `pyro` or `go` |
+| inline `>Python`/`>Node`/`>Shell` polyglot blocks or `.pyro` AI inspection (`Cryo/lib/pyro_ai.cryo`) | `pyro` |
+| native `llm`/`llm_try`/`agent`/`skill`/`spawn`/`await` | `go` |
 | a browser target | `wasm`, or [`--backend frontend`](#/frontend) for a page |
-| a standalone binary | `pyro` then AOT ([native](#/nativo)), or `go` |
+| a standalone binary | `pyro` then AOT ([native](#/nativo)) or `cryoc_native bundle`, or `go` |
 
 The [full catalog](#/ex-catalogo) lists the backend for every shipped example.
 
