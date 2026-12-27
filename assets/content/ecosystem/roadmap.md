@@ -234,9 +234,11 @@ Phase 13 asked *"can the system find its own defects?"*. Phase 14 asks *"does it
 | 28.4 | ✅ **[Reflection at compile time](#/structs-enums)** — `fields_of`, `members_of`, `name_of`, `parse_enum` |
 | 28.5 | ✅ **[Modules export everything they declare](#/modulos)** — traits, `impl`s, aliases and enum members (`g::LEFT`, `g::Found(x)`), `impl g::Trait for T` |
 | 28.6 | ✅ **Enums** — variants with `_` in the name match; two enums may share a member name |
-| 28.7 | ✅ **[Control flow has one meaning](#/controle-de-fluxo)** — `break` in a `switch` or `match`, and `finally`, on `return`/`break`/`continue`/`throw`, agree on every backend and in the self-hosted compiler. The rest of the new syntax is not in the self-hosted parser yet |
+| 28.7 | ✅ **[Control flow has one meaning](#/controle-de-fluxo)** — `break` in a `switch` or `match`, and `finally`, on `return`/`break`/`continue`/`throw`, agree on every backend and in the self-hosted compiler. A `try` without a `catch` lets the error go on |
 | 28.8 | ✅ **C** — typed array and map literals, nested arrays, `try` with a handler stack; the C VM builds again and has SHA-512 and PBKDF2 |
 | 28.9 | ✅ **[`json_decode … as T`](#/json)** — a `number` field written without a fraction is a `number`; go no longer loses the non-string values of a `map<string,string>` |
+| 28.10 | ✅ **[The new syntax in the self-hosted compiler](#/selfhost)** — everything of 28.1–28.6 except the type checker, traits and generics |
+| 28.11 | ✅ **[`match` on an enum without data](#/controle-de-fluxo)**, and `A \| B =>` on enum members, on every backend that has `match` |
 
 ## Principles
 

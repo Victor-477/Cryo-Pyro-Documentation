@@ -5,7 +5,7 @@ lead: "Install Burnout as a 100% standalone native universal compiler (zero Pyth
 ---
 ## Standalone Native Installer (Recommended — Zero Python for Cryo)
 
-Burnout v1.2.0 runs on its own native architecture (self-hosted Cryo + stripped Pyro VM, ~7.2 MB) with built-in SHA-256 incremental build cache, universal multi-language orchestration, smart diagnostics, and opt-in signed auto-update.
+Burnout v1.2.0 runs on its own native architecture (self-hosted Cryo + stripped Pyro VM, ~12 MB) with built-in SHA-256 incremental build cache, universal multi-language orchestration, smart diagnostics, and opt-in signed auto-update.
 
 ### Windows (PowerShell)
 

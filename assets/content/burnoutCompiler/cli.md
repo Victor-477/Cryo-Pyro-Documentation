@@ -109,7 +109,7 @@ Without `-o`, output goes to `build/` with the same base name as the source and 
 
 ## Standalone Native Burnout CLI (`burnout` / `cryoc_native` v1.2.0)
 
-Built with `python Burnout/cryoc.py build-self --verify` (~7.2 MB stripped, zero external runtime required for Cryo):
+Built with `python Burnout/cryoc.py build-self --verify` (~12 MB stripped, zero external runtime required for Cryo):
 
 ```bash
 # Cryo native execution, incremental SHA-256 cached builds & standalone executables

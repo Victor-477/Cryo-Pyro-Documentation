@@ -9,6 +9,7 @@ A language is self-hosting when its compiler is written in itself. Cryo's lives 
 |---|---|
 | `lexer.cryo` | tokenizer — produces a token stream byte-identical to `cryo/lexer.py` |
 | `parser.cryo` | recursive-descent parser — its AST is checked against the reference parser's, statement by statement |
+| `lower.cryo` | turns the newer syntax into the older one, on the token stream: aliases, named arguments, defaults, labels, `if` as a value, `...base`, reflection |
 | `semantic.cryo` | the analyser: undeclared names, unknown functions, argument counts, `break` outside a loop |
 | `codegen.cryo` | single-pass generator emitting a valid PYRO v3 binary |
 | `pyroc.cryo` | full standalone native CLI (`run`, `build`, `bundle`, `check`, `dis`, `tokens`, `test`) |
@@ -78,7 +79,9 @@ The self-hosted parser covers statements, the full precedence chain, postfix and
 slices, string interpolation, `try`/`catch`/`finally`, `switch`, lambdas, map
 literals, casts, imports, traits, `spawn`/`await`, and generics — type
 parameters with bounds (`fn m<T: Ord>`) and explicit type arguments at a call
-site (`id<int>(42)`).
+site (`id<int>(42)`). It also covers what [Phase 28](#/roadmap) added: `type`
+aliases, `var`/`let`, named arguments and defaults, `if` as a value, loop labels,
+text blocks, field defaults, `...base`, module names (`g::X`) and `impl`.
 
 Two of those need a lookahead rather than a leading token, and both have tests
 for exactly that reason: `(x) => …` is a lambda but `(a + b)` is grouping, and
@@ -90,6 +93,43 @@ Three behaviours are **desugarings** rather than shapes, and are reproduced
 rather than parsed literally, because the reference lowers them too: a range
 for-loop becomes a C-style `for`, an interpolated string becomes a
 concatenation, and a lambda's `=> expr` becomes a body of `return expr`.
+
+## One lowering, then one pass
+
+The generator reads the tokens once and writes bytecode as it goes, so it has
+nowhere to look up a type or a declaration that comes later. `lower.cryo` runs
+before it and rewrites the program into forms it already knows:
+
+```cryo
+type Id = int;
+struct Item { Id id; number price = 1; }
+fn total(Item it, int qty = 1) -> number ={ return it.price * qty; }
+
+outer: for (Item it in items) {
+    print(total(qty: 2, it: Item { ...it, price: 3 }));
+    while (true) { break outer; }
+}
+```
+
+After it there is no alias, no name on an argument, no default left out and no
+label; `Item { ...it, price: 3 }` is a call to a function that copies the fields.
+`burnout/tests/test_selfhost_syntax.py` compiles the same programs with both
+compilers and compares what they print.
+
+## What it does not compile yet
+
+It **refuses** each of these by name, and the reference compiler takes them:
+
+- traits, `impl` methods, generics, lambdas and comprehensions;
+- slices (`a[i..j]`), `|>`, `?.`, `x?`, format specs, `spawn`/`await`, `defer`;
+- `skill`, `permissions` and foreign blocks;
+- `match` as an expression, and ranges as a pattern;
+- a module variable used inside a function (a `const` is fine);
+- two modules that export the same name.
+
+It also has **no type checker**: a call with a wrong argument count or an unknown
+field in a literal is an error, but `int a = "x"` still compiles. Run
+`cryoc check` with the reference compiler for that.
 
 ## Errors, not just successes
 
@@ -107,7 +147,6 @@ and print `0` — and for an unknown function it emitted a call to function inde
 `0` is worse than one that cannot compile the file, because nothing tells you to
 look.
 
-The checks are deliberately the *reference's*, not better ones. The reference
-accepts `int a = "hi"` — there is no type check at a declaration — so the
-self-hosted analyser accepts it too. Agreeing means matching its answers,
-including the lenient ones.
+The checks are deliberately the *reference's*, with the same words, and never
+stricter: a valid program that the native compiler refuses with a made-up error is
+worse than one it says it cannot compile yet.

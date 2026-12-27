@@ -220,6 +220,19 @@ string tier = match score {
 };
 ```
 
+The alternatives may be enum members too, with or without data. Without a `_`, every member needs an arm:
+
+```cryo
+enum Status { OPEN, PAID, CANCELLED }
+
+fn active(Status s) -> bool ={
+    match s {
+        OPEN | PAID => { return true; }
+        CANCELLED => { return false; }
+    }
+}
+```
+
 ## Array destructuring
 
 Unpack elements with optional `_` skips and trailing `...T[] rest` slices:
