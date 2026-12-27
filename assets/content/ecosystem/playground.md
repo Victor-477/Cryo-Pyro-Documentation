@@ -98,7 +98,8 @@ Add `--run` to that and it compiles and runs it as well.
   It covers the language these pages teach — types, functions, control flow,
   arrays, maps, structs, enums with `match`, optionals, `try`/`catch`, string
   interpolation — but a program the reference compiler takes may still be
-  refused here. When that happens the message says so.
+  refused here. When that happens the message says so. The page runs the
+  compiler that was current when the engine was last rebuilt.
 - **No network, no filesystem, no clock-dependent behaviour.** A browser tab
   has no subprocesses, so `exec()` reports a failed command rather than
   pretending; the sandbox rules (11.11) reach the same answer.

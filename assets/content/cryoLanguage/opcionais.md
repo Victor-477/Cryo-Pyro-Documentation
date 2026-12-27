@@ -38,6 +38,9 @@ fn double(int? x) -> int ={
 }
 ```
 
+> The **go** backend does not use this yet: write `x! * 2` after the test there,
+> or `go build` refuses the program. It is right on **node**, **python** and **pyro**.
+
 Using a `T?` where a `T` is needed, without a test, is a compile error
 (`CRY-E0211`).
 

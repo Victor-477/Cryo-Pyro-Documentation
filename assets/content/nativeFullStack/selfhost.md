@@ -9,7 +9,8 @@ A language is self-hosting when its compiler is written in itself. Cryo's lives 
 |---|---|
 | `lexer.cryo` | tokenizer — produces a token stream byte-identical to `cryo/lexer.py` |
 | `parser.cryo` | recursive-descent parser — its AST is checked against the reference parser's, statement by statement |
-| `lower.cryo` | turns the newer syntax into the older one, on the token stream: aliases, named arguments, defaults, labels, `if` as a value, `...base`, reflection |
+| `lower.cryo` | turns the newer syntax into the older one, on the token stream: aliases, named arguments, defaults, labels, `if` as a value, `...base`, reflection. It knows the type of everything it reads, and has it checked |
+| `check.cryo` | the type checker: what fits where, what a builtin gives, what a null check proves |
 | `semantic.cryo` | the analyser: undeclared names, unknown functions, argument counts, `break` outside a loop |
 | `codegen.cryo` | single-pass generator emitting a valid PYRO v3 binary |
 | `pyroc.cryo` | full standalone native CLI (`run`, `build`, `bundle`, `check`, `dis`, `tokens`, `test`) |
@@ -28,7 +29,7 @@ From then on, **`cryoc_native.exe`** runs on any machine with **no Python, Go, N
 build/cryoc_native.exe run app.cryo arg1 arg2     # resolve imports, compile & execute in-process
 build/cryoc_native.exe build app.cryo -o app.pyro # compile to .pyro bytecode
 build/cryoc_native.exe bundle app.cryo -o app.exe # emit standalone native executable (PYROBND1)
-build/cryoc_native.exe check app.cryo             # lexer + semantic analysis
+build/cryoc_native.exe check app.cryo             # syntax, types and names, without compiling
 build/cryoc_native.exe dis app.pyro               # disassemble .pyro bytecode
 build/cryoc_native.exe inspect app.pyro --json    # AI-ready structured .pyro inspection
 build/cryoc_native.exe audit app.pyro             # static bytecode security capability audit
@@ -116,6 +117,36 @@ label; `Item { ...it, price: 3 }` is a call to a function that copies the fields
 `burnout/tests/test_selfhost_syntax.py` compiles the same programs with both
 compilers and compares what they print.
 
+## The type checker
+
+The program is checked while it is lowered, with the rules of
+[Types](#/tipos) and the words of the reference compiler:
+
+```text
+error[CRY-E0210]: cannot pass string as argument 1 of 'double', which is int
+  --> orders.cryo:6:9
+   6 |   print(double(name));
+     |         ^^^^^^
+  help: convert it with to_int(…)
+```
+
+It follows what a null check proves, in the branch and in the statements after
+an early `return`, `throw`, `break` or `continue`; it knows the type of a lambda's
+parameters, of what `map`, `filter` and `reduce` give back, of a pipe, of a
+destructured field and of the names in a `match` arm. An error in an imported
+module is shown in that module's file.
+
+It checks more than it can compile. `check` accepts a program with a lambda or a
+generic function, and only `build` says that this compiler does not have them.
+
+One test holds it to the reference. `burnout/tests/test_selfhost_types.py` gives
+more than a hundred programs to both, and the first error has to be
+the same, on the same line. It also compares the signature of every builtin the reference writes in
+Cryo, so a new one cannot be forgotten here.
+
+What it does not see: the result of a generic call, `f<int>(x)`, and of a method
+called on a struct have no type for it, and it says nothing about them.
+
 ## What it does not compile yet
 
 It **refuses** each of these by name, and the reference compiler takes them:
@@ -127,9 +158,8 @@ It **refuses** each of these by name, and the reference compiler takes them:
 - a module variable used inside a function (a `const` is fine);
 - two modules that export the same name.
 
-It also has **no type checker**: a call with a wrong argument count or an unknown
-field in a literal is an error, but `int a = "x"` still compiles. Run
-`cryoc check` with the reference compiler for that.
+`check` finds a bracket without its pair and an argument without its comma. Other
+text that the reference refuses as a syntax error, such as `;;`, may pass it.
 
 ## Errors, not just successes
 
@@ -147,6 +177,9 @@ and print `0` — and for an unknown function it emitted a call to function inde
 `0` is worse than one that cannot compile the file, because nothing tells you to
 look.
 
-The checks are deliberately the *reference's*, with the same words, and never
-stricter: a valid program that the native compiler refuses with a made-up error is
-worse than one it says it cannot compile yet.
+The checks are deliberately the *reference's*, with the same words. A valid
+program that the native compiler refuses with a made-up error is worse than one it
+says it cannot compile yet, so where it does not know a type it says nothing.
+There are two places where it sees more, and both are real mistakes: a parameter's
+default is checked where it is declared, not only where a call leaves it out, and
+the two names of `for (k, v in pairs(m))` have their types.

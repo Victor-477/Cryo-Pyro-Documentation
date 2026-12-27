@@ -110,6 +110,18 @@ A compiler error names the line, prints it, and puts a caret under what went wro
 
 > When nothing is close, no suggestion is offered. A confident wrong one sends you hunting in the wrong place, which is worse than none at all.
 
+`burnout check`, the native command, shows the same errors with the code first and
+the advice under `help:`. `burnout explain CRY-E0210` gives an example of each
+code, and `--json` gives the file, line, column, code and suggestion to an editor:
+
+```text
+error[CRY-E0211]: cannot initialise 'total', which is int, with int?, which may be null
+  --> app.cryo:9:5
+   9 | int total = find(1);
+     |     ^^^^^
+  help: handle the null first: `x ?? default`, `x!`, or `if (x != null) { … }`
+```
+
 Syntax errors are shown the same way, with the caret under the token that stopped the parse:
 
 ```text

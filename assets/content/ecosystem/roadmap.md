@@ -237,8 +237,10 @@ Phase 13 asked *"can the system find its own defects?"*. Phase 14 asks *"does it
 | 28.7 | ✅ **[Control flow has one meaning](#/controle-de-fluxo)** — `break` in a `switch` or `match`, and `finally`, on `return`/`break`/`continue`/`throw`, agree on every backend and in the self-hosted compiler. A `try` without a `catch` lets the error go on |
 | 28.8 | ✅ **C** — typed array and map literals, nested arrays, `try` with a handler stack; the C VM builds again and has SHA-512 and PBKDF2 |
 | 28.9 | ✅ **[`json_decode … as T`](#/json)** — a `number` field written without a fraction is a `number`; go no longer loses the non-string values of a `map<string,string>` |
-| 28.10 | ✅ **[The new syntax in the self-hosted compiler](#/selfhost)** — everything of 28.1–28.6 except the type checker, traits and generics |
+| 28.10 | ✅ **[The new syntax in the self-hosted compiler](#/selfhost)** — everything of 28.2–28.6 except traits and generics |
 | 28.11 | ✅ **[`match` on an enum without data](#/controle-de-fluxo)**, and `A \| B =>` on enum members, on every backend that has `match` |
+| 28.12 | ✅ **[Type checking in the self-hosted compiler](#/selfhost)** — the rules and messages of 28.1 written in Cryo (`check.cryo`), with narrowing, lambdas, pipes and destructuring. `burnout check` shows each error on its line and in the module it is in, and `explain` knows `CRY-E0100`, `CRY-E0206` and `CRY-E0210`–`CRY-E0213` |
+| 28.13 | ✅ **Reference checker** — a null check at module level holds for the statements after it, `x += 1` works after one, a `try` whose `catch` is empty no longer counts as returning, a `case` with no body goes on into the next, and an error inside `${…}` names its line |
 
 ## Principles
 

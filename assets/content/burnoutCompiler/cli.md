@@ -126,10 +126,10 @@ burnout pyroa decode <file.pyroa> [--compact]
 burnout pyroa verify <file.pyroa>
 
 # Intelligent diagnostics (caret ^, Levenshtein "did you mean", JSON), security gate & advisor
-burnout check app.cryo [--json]
+burnout check app.cryo [--json]        # syntax, types and names; each error in the file it is in
 burnout analyze app.cryo [--json]      # PERF-001..003, QUAL-001..002, SEC-001..007
 burnout security app.cryo [--strict] [--json]
-burnout explain CRY-E0101              # offline explanation + wrong/fixed examples
+burnout explain CRY-E0210              # offline explanation + wrong/fixed examples
 
 # Universal multi-language driver (works even outside the Cryo ecosystem)
 burnout run main.go | app.py | index.js | main.rs | main.c | main.cpp

@@ -70,7 +70,8 @@ arrays and maps, `push` and struct fields:
   way needs `to_int`, `floor` or `round`.
 - A `T?` is not accepted where a `T` is needed. Test it, give a default with
   `??`, or assert it with `!` — see [Optionals](#/opcionais).
-- A function with a return type has to return, or `throw`, on every path.
+- A function with a return type has to return, or `throw`, on every path. A `try`
+  whose `catch` only goes on is a path without a `return`.
 - Fields, types and parameters that do not exist are refused, with a suggestion
   when one is close.
 - `any` turns the check off for that value. What comes from `json_decode`
@@ -78,6 +79,9 @@ arrays and maps, `push` and struct fields:
 
 Where the compiler does not know a type it says nothing: a program is never
 refused on a guess.
+
+The [self-hosted compiler](#/selfhost) checks the same rules, so `burnout check`
+needs no Python for this.
 
 | Code | Meaning |
 |---|---|
