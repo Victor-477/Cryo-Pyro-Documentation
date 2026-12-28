@@ -241,6 +241,9 @@ Phase 13 asked *"can the system find its own defects?"*. Phase 14 asks *"does it
 | 28.11 | ✅ **[`match` on an enum without data](#/controle-de-fluxo)**, and `A \| B =>` on enum members, on every backend that has `match` |
 | 28.12 | ✅ **[Type checking in the self-hosted compiler](#/selfhost)** — the rules and messages of 28.1 written in Cryo (`check.cryo`), with narrowing, lambdas, pipes and destructuring. `burnout check` shows each error on its line and in the module it is in, and `explain` knows `CRY-E0100`, `CRY-E0206` and `CRY-E0210`–`CRY-E0213` |
 | 28.13 | ✅ **Reference checker** — a null check at module level holds for the statements after it, `x += 1` works after one, a `try` whose `catch` is empty no longer counts as returning, a `case` with no body goes on into the next, and an error inside `${…}` names its line |
+| 28.14 | ✅ **[Modules, lambdas and comprehensions in the self-hosted compiler](#/selfhost)** — two modules may use the same name; lambdas that capture, comprehensions, slices, spreads, `\|>`, module variables and the builtins written in Cryo compile without the reference |
+| 28.15 | ✅ **One variable per block** — an inner variable that hides an outer one no longer changes it (pyro, python and the optimizer), nor hides a module's function outside its block |
+| 28.16 | ✅ **[Tested optionals on go, c, c++ and c#](#/opcionais)** — the value is used after the null check with no `!`; `==` between optionals compares values, not addresses; `c ? 5 : null` is an `int?` |
 
 ## Principles
 

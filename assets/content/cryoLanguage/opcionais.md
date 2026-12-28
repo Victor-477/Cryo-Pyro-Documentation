@@ -3,7 +3,8 @@ title: "Optionals & null-safety"
 group: "The Cryo Language"
 lead: "The `T?` type models absence of value safely: `??`, the `x!` unwrap and the `x == null` comparison."
 ---
-> Optionals are available on the **go**, **node** and **pyro** backends (`??`, `x!` and `== null`).
+> Optionals are available on **go**, **node**, **python**, **pyro**, **c**, **c++** and **c#** (`??`, `x!` and `== null`). On **c** a map
+> cannot hold optional values (`map<string,int?>`), and the compiler says so.
 
 ## Declaring optionals
 
@@ -38,11 +39,27 @@ fn double(int? x) -> int ={
 }
 ```
 
-> The **go** backend does not use this yet: write `x! * 2` after the test there,
-> or `go build` refuses the program. It is right on **node**, **python** and **pyro**.
+It holds for a variable and for a field (`if (p.name != null) { … }`), in the rest
+of a `&&` or `||`, and in a lambda or a comprehension inside the tested block. **go**,
+**c** and **c++** keep an `int?` as a pointer; the compiler takes the value out of it where
+the test allows.
+
+If the variable is null again by then, printing it, joining it to a string or
+comparing it sees the null. Only a use that needs the value stops the program.
 
 Using a `T?` where a `T` is needed, without a test, is a compile error
 (`CRY-E0211`).
+
+## Comparing two optionals
+
+`==` compares the values, and null is equal only to null:
+
+```cryo
+int? a = 3;
+int? b = 3;
+print(a == b);       // true
+print(a == 4);       // false, and false when a is null
+```
 
 ## Unwrap with !
 

@@ -10,8 +10,11 @@ A language is self-hosting when its compiler is written in itself. Cryo's lives 
 | `lexer.cryo` | tokenizer — produces a token stream byte-identical to `cryo/lexer.py` |
 | `parser.cryo` | recursive-descent parser — its AST is checked against the reference parser's, statement by statement |
 | `lower.cryo` | turns the newer syntax into the older one, on the token stream: aliases, named arguments, defaults, labels, `if` as a value, `...base`, reflection. It knows the type of everything it reads, and has it checked |
+| `modules.cryo` | puts the modules together: `m::name` and the names two modules share |
 | `check.cryo` | the type checker: what fits where, what a builtin gives, what a null check proves |
 | `semantic.cryo` | the analyser: undeclared names, unknown functions, argument counts, `break` outside a loop |
+| `scopes.cryo` | gives each variable a name of its own, and turns a lambda into a function with what it captures |
+| `helpers.cryo` | the builtins written in Cryo (`parse_int`, `capitalize`, `filter`, …), generated from the reference's by `gen_helpers.py` |
 | `codegen.cryo` | single-pass generator emitting a valid PYRO v3 binary |
 | `pyroc.cryo` | full standalone native CLI (`run`, `build`, `bundle`, `check`, `dis`, `tokens`, `test`) |
 
@@ -136,8 +139,8 @@ parameters, of what `map`, `filter` and `reduce` give back, of a pipe, of a
 destructured field and of the names in a `match` arm. An error in an imported
 module is shown in that module's file.
 
-It checks more than it can compile. `check` accepts a program with a lambda or a
-generic function, and only `build` says that this compiler does not have them.
+It checks more than it can compile. `check` accepts a program with a generic
+function, and only `build` says that this compiler does not have them.
 
 One test holds it to the reference. `burnout/tests/test_selfhost_types.py` gives
 more than a hundred programs to both, and the first error has to be
@@ -151,12 +154,11 @@ called on a struct have no type for it, and it says nothing about them.
 
 It **refuses** each of these by name, and the reference compiler takes them:
 
-- traits, `impl` methods, generics, lambdas and comprehensions;
-- slices (`a[i..j]`), `|>`, `?.`, `x?`, format specs, `spawn`/`await`, `defer`;
+- traits, `impl` methods and generics;
+- a lambda that uses a variable assigned again after its declaration;
+- `?.`, `x?`, format specs, `spawn`/`await`, `defer`;
 - `skill`, `permissions` and foreign blocks;
-- `match` as an expression, and ranges as a pattern;
-- a module variable used inside a function (a `const` is fine);
-- two modules that export the same name.
+- `match` as an expression, and ranges as a pattern.
 
 `check` finds a bracket without its pair and an argument without its comma. Other
 text that the reference refuses as a syntax error, such as `;;`, may pass it.
