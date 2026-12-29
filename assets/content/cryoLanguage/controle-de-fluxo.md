@@ -81,6 +81,8 @@ for (string item, int qty in stock) {
 
 `pairs(m)` means exactly the same thing and reads well when you want to be explicit. Keys need not be strings, `break`/`continue` behave as in any loop, and an empty map simply does not iterate.
 
+One variable gives the **keys**: `for (string item in stock)` is `for (string item in keys(stock))`.
+
 For an **array**, one variable gives the elements and `enumerate` adds the index:
 
 ```cryo

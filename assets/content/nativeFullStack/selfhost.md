@@ -11,6 +11,7 @@ A language is self-hosting when its compiler is written in itself. Cryo's lives 
 | `parser.cryo` | recursive-descent parser — its AST is checked against the reference parser's, statement by statement |
 | `lower.cryo` | turns the newer syntax into the older one, on the token stream: aliases, named arguments, defaults, labels, `if` as a value, `...base`, reflection. It knows the type of everything it reads, and has it checked |
 | `modules.cryo` | puts the modules together: `m::name` and the names two modules share |
+| `generics.cryo` | writes one copy of a generic function or struct for each list of types, and turns each `impl` method into a function |
 | `check.cryo` | the type checker: what fits where, what a builtin gives, what a null check proves |
 | `semantic.cryo` | the analyser: undeclared names, unknown functions, argument counts, `break` outside a loop |
 | `scopes.cryo` | gives each variable a name of its own, and turns a lambda into a function with what it captures |
@@ -120,6 +121,32 @@ label; `Item { ...it, price: 3 }` is a call to a function that copies the fields
 `burnout/tests/test_selfhost_syntax.py` compiles the same programs with both
 compilers and compares what they print.
 
+### Generics, traits and methods
+
+Before anything reads a type, `generics.cryo` writes them out:
+
+```cryo
+trait Show { fn show() -> string; }
+struct Box<T> { T value; }
+struct User { string name; }
+impl Show for User { fn show() -> string ={ return this.name; } }
+
+fn first<T: Show>(Box<T> b) -> string ={ return b.value.show(); }
+
+print(first<User>(Box<User> { value: User { name: "Ana" } }));
+```
+
+| Written | Compiled |
+|---|---|
+| `Box<User>` | the struct `Box__User` |
+| `first<User>(…)` | the function `first__User`, a copy with `User` for `T` |
+| the method `show` of `User` | the function `User__show`, whose first parameter is `this` |
+| `x.show()` | the `show` of the type `x` has, never the first one with that name |
+| `Show.show(x)` | the same as `x.show()` |
+
+Each copy is checked with its own types, so an error in `first<User>` is found
+where a build needs it. A message writes the names as `Box::User` and `User::show`.
+
 ## The type checker
 
 The program is checked while it is lowered, with the rules of
@@ -139,22 +166,19 @@ parameters, of what `map`, `filter` and `reduce` give back, of a pipe, of a
 destructured field and of the names in a `match` arm. An error in an imported
 module is shown in that module's file.
 
-It checks more than it can compile. `check` accepts a program with a generic
-function, and only `build` says that this compiler does not have them.
+`check` reads a program with generics twice: as it is written, so that a generic
+function nobody calls is checked too, and then with each copy and each method in
+place, as `build` does.
 
 One test holds it to the reference. `burnout/tests/test_selfhost_types.py` gives
 more than a hundred programs to both, and the first error has to be
 the same, on the same line. It also compares the signature of every builtin the reference writes in
 Cryo, so a new one cannot be forgotten here.
 
-What it does not see: the result of a generic call, `f<int>(x)`, and of a method
-called on a struct have no type for it, and it says nothing about them.
-
 ## What it does not compile yet
 
 It **refuses** each of these by name, and the reference compiler takes them:
 
-- traits, `impl` methods and generics;
 - a lambda that uses a variable assigned again after its declaration;
 - `?.`, `x?`, format specs, `spawn`/`await`, `defer`;
 - `skill`, `permissions` and foreign blocks;
