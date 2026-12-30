@@ -100,6 +100,28 @@ fn eval(Expr e) -> int ={
 }
 ```
 
+An arm written as a block gives its last expression. An arm may also leave, with
+`return`, `throw`, `break` or `continue`:
+
+```cryo
+fn tier(int score) -> string ={
+    string label = match score {
+        n if n < 0 => throw("negative score"),
+        0 => "none",
+        1..10 => { int left = 10 - score; "low, ${left} to go" }
+        _ => "high"
+    };
+    return label;
+}
+```
+
+These are the only places where a `match` gives a value: inside another
+expression, `print(match x { … })`, it is refused. `var` and `let` cannot take
+their type from one either, so write it.
+
+When no arm matches, the variable is what `T x;` would be, and after `return` the
+compiler asks for a `_`.
+
 ## Returning composites
 
 Functions can return arrays, maps, structs and optionals:

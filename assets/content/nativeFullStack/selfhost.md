@@ -181,8 +181,11 @@ It **refuses** each of these by name, and the reference compiler takes them:
 
 - a lambda that uses a variable assigned again after its declaration;
 - `?.`, `x?`, format specs, `spawn`/`await`, `defer`;
-- `skill`, `permissions` and foreign blocks;
-- `match` as an expression, and ranges as a pattern.
+- `skill`, `permissions` and foreign blocks.
+
+It compiles a function that ends by calling itself as a plain call. The reference
+turns it into a loop, so a recursion thousands of calls deep overflows the stack
+only here.
 
 `check` finds a bracket without its pair and an argument without its comma. Other
 text that the reference refuses as a syntax error, such as `;;`, may pass it.

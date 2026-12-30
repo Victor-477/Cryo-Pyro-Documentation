@@ -246,6 +246,8 @@ Phase 13 asked *"can the system find its own defects?"*. Phase 14 asks *"does it
 | 28.16 | ✅ **[Tested optionals on go, c, c++ and c#](#/opcionais)** — the value is used after the null check with no `!`; `==` between optionals compares values, not addresses; `c ? 5 : null` is an `int?` |
 | 28.17 | ✅ **[Generics, traits and methods in the self-hosted compiler](#/selfhost)** — generic functions and structs, bounds, `impl`, `Trait.method(x)` and `iter()`, across modules and inside `${…}`; `lib/collections.cryo` compiles without the reference |
 | 28.18 | ✅ **[A map in a loop with one variable](#/controle-de-fluxo)** gives its keys on every backend (the VM read `null`, node threw, go and c++ did not compile); `g::Box<int> b = …;`, `new g::Box { … }` and a comprehension that names a type parameter are accepted |
+| 28.19 | ✅ **[`match` as a value in the self-hosted compiler](#/funcoes)** — after `return` and the `=` of a variable, with ranges as patterns and blocks that end in a value; `lib/pyro_ai.cryo` compiles without the reference |
+| 28.20 | ✅ **[`match` in the reference](#/funcoes)** — `n if n < 0` on a subject called `n` read itself on every backend; a member of an enum without data that had no arm ran the last one, and is now an error; `int x = match x { … }` reads the outer `x`; a lambda may capture what a `match` gave; `Err(e) => throw(e)` and a block that ends in `k * 2` are accepted |
 
 ## Principles
 
